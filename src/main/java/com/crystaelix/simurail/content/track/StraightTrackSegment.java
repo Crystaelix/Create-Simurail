@@ -28,7 +28,7 @@ public final class StraightTrackSegment extends TrackSegment {
 	final double endOffset;
 	final boolean startPortal;
 	final boolean endPortal;
-	
+
 	private static Vector3dc position(TrackNodeLocation trackStart, TrackNodeLocation trackEnd, double offset, boolean portal) {
 		Vector3d start = JOMLConversion.toJOML(trackStart.getLocation());
 		if(!portal) {

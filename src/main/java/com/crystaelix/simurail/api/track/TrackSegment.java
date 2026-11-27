@@ -128,7 +128,7 @@ public abstract class TrackSegment {
 	public abstract TrackSegment next(boolean reverse);
 
 	public TrackSegment next(TrackGraph graph, TrackEdge edge, boolean reverse) {
-		return TrackSegmentHelper.fromTrackEdge(graph, edge, reverse); 
+		return TrackSegmentHelper.fromTrackEdge(graph, edge, reverse);
 	}
 
 	public boolean inLineRange(Vector3dc localPosition, Vector3dc localVertical, boolean inverted) {

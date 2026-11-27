@@ -37,7 +37,7 @@ public class SimurailPonderTags {
 		add(SimurailBlocks.REMOTE_CONTROLLER).
 		add(SimurailBlocks.TRACK_SWITCH).
 		add(SimurailBlocks.PHYSICS_ROLLER);
-		
+
 		helper.addToTag(AllCreatePonderTags.DISPLAY_SOURCES).
 		add(SimurailBlocks.TRACK_SWITCH);
 

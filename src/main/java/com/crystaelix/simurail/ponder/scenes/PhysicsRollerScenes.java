@@ -289,7 +289,7 @@ public class PhysicsRollerScenes {
 		colored(PonderPalette.OUTPUT).
 		text("2_shared_settings");
 		scene.idle(80);
-		
+
 		overlay.showText(70).
 		pointAt(vector.centerOf(5, 2, 7)).
 		attachKeyFrame().

@@ -23,7 +23,7 @@ import net.createmod.catnip.data.Pair;
  */
 @Mixin(SignalPropagator.class)
 public abstract class SignalPropagatorMixin {
-	
+
     @Inject(method = "walkSignals(Lcom/simibubi/create/content/trains/graph/TrackGraph;Ljava/util/List;Ljava/util/function/Predicate;Ljava/util/function/Predicate;Z)V", at = @At("HEAD"))
     private static void simurail$onWalkSignals(TrackGraph graph, List<Couple<TrackNode>> frontier, Predicate<Pair<TrackNode, SignalBoundary>> boundaryCallback, Predicate<EdgeData> nonBoundaryCallback, boolean forCollection, CallbackInfo ci) {
         ++TrackSwitchVariables.signalPropagatorCallDepth;

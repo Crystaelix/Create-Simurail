@@ -34,6 +34,6 @@ public interface Basis3dc {
 	Matrix3d matrix(Matrix3d dest);
 
 	boolean equals(Basis3dc other, double delta);
-	
+
 	CompoundTag write();
 }

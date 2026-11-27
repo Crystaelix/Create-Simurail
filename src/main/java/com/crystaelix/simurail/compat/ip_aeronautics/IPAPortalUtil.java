@@ -19,7 +19,7 @@ import qouteall.imm_ptl.core.compat.sable_straddle.IPPortalIsometry;
 import qouteall.imm_ptl.core.portal.Portal;
 
 public class IPAPortalUtil {
-	
+
 	public static IPStraddleSessionAccessor getStraddleSession(Level srcLevel, SubLevel subLevel, Vector3dc globalPos) {
 		Set<IPStraddleSessionAccessor> sessions = IPStraddleSessionCache.getSessions(subLevel);
 		if(sessions.isEmpty()) {
@@ -91,7 +91,7 @@ public class IPAPortalUtil {
 		tag.putDouble("z", v.z);
 		return tag;
 	}
-	
+
 	public static Vec3 readVec3(CompoundTag tag) {
         return new Vec3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"));
 	}
@@ -103,7 +103,7 @@ public class IPAPortalUtil {
 		tag.put("rotation", SableNBTUtils.writeQuaternion(isometry.rotation()));
 		return tag;
 	}
-	
+
 	public static IPPortalIsometry readIsometry(CompoundTag tag) {
 		return new IPPortalIsometry(
 				readVec3(tag.getCompound("origin")),

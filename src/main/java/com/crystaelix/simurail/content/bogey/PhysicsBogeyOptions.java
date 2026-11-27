@@ -150,7 +150,7 @@ public class PhysicsBogeyOptions {
 		}
 		return this;
 	}
-	
+
 	public int getOffsetPreset() {
 		int angularType = getAngularType();
 		int linearType = getLinearType();

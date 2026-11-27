@@ -208,7 +208,7 @@ public class AutomaticCouplerBlockEntity extends SmartBlockEntity implements Men
 		if(!level.isClientSide()) {
 			setChanged();
 			sendData();
-		}		
+		}
 	}
 
 	@Override

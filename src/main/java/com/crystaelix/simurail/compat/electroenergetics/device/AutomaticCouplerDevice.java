@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
 public class AutomaticCouplerDevice extends SimpleElectricalDevice {
-	
+
 	protected AutomaticCouplerBlockEntity be;
 
 	public AutomaticCouplerDevice(SimulatedDeviceType<?> type, Level level, BlockPos pos, DevicesSavedData deviceSD) {

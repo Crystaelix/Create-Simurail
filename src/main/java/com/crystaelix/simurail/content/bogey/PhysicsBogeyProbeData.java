@@ -118,7 +118,7 @@ public class PhysicsBogeyProbeData {
 			return stationBlockPos;
 		}
 	}
-	
+
 	public boolean isStationPowered() {
 		long stamp = lock.tryOptimisticRead();
 		boolean v = stationPowered;

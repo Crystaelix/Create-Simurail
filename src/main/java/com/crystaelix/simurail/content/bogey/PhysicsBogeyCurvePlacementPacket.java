@@ -59,7 +59,7 @@ public record PhysicsBogeyCurvePlacementPacket(BlockPos curveStart, BezierTrackP
 				if(subLevel != null) lookDirection = subLevel.logicalPose().transformNormalInverse(lookDirection);
 
 				int segment = curveLocation.segment();
-				double t = connection.getSegmentT(segment + 1); 
+				double t = connection.getSegmentT(segment + 1);
 				Vector3d trackDirection = curve.velocity(t, new Vector3d()).normalize();
 				if(lookDirection.dot(trackDirection) < 0) trackDirection.mul(-1);
 				Vector3d trackNormal = JOMLConversion.toJOML(connection.getNormal(t));

@@ -234,6 +234,9 @@ public class PhysicsBogeyAxle {
 							TrackEdgePoint point = couple.getFirst();
 							Couple<TrackNode> nodes = couple.getSecond();
 							TrackEdge edge = trackGraph.getConnection(nodes);
+							if(edge == null) {
+								return true;
+							}
 							switch(point) {
 							case GlobalStation station -> {
 								if(probeData.stationDistance < 0 && station.isPrimary(nodes.getSecond())) {
@@ -1086,7 +1089,7 @@ public class PhysicsBogeyAxle {
 					}
 				}
 			}
-			
+
 			if(bestTarget == null) {
 				return targets.get(0);
 			}

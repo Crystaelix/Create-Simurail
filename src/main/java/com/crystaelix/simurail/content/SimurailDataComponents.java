@@ -22,7 +22,7 @@ public class SimurailDataComponents {
 	public static void register(IEventBus modEventBus) {
 		REGISTRAR.register(modEventBus);
 	}
-	
+
 	private static <T> DeferredHolder<DataComponentType<?>, DataComponentType<T>> dataComponent(String name, UnaryOperator<DataComponentType.Builder<T>> builder) {
 		return REGISTRAR.registerComponentType(name, builder);
 	}

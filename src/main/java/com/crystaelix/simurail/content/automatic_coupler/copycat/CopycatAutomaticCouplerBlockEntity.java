@@ -203,7 +203,7 @@ public class CopycatAutomaticCouplerBlockEntity extends CopycatBlockEntity imple
 		if(!level.isClientSide()) {
 			setChanged();
 			sendData();
-		}		
+		}
 	}
 
 	@Override

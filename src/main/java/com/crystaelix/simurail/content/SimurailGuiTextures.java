@@ -23,7 +23,7 @@ public enum SimurailGuiTextures implements ScreenElement, TextureSheetSegment {
 	GANGWAY_FRAME_NO_SHAPE("gangway_frame_no_shape", 0, 0, 188, 79),
 
 	PROBE_READER("probe_reader", 0, 0, 188, 123),
-	
+
 	REMOTE_CONTROLLER("remote_controller", 0, 0, 188, 79),
 	;
 

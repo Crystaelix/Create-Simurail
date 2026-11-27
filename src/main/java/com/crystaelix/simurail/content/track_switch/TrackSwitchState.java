@@ -9,6 +9,6 @@ public enum TrackSwitchState {
 	STRAIGHT,
 	LEFT,
 	RIGHT;
-	
+
 	public static final IntFunction<TrackSwitchState> BY_ID = ByIdMap.continuous(TrackSwitchState::ordinal, values(), OutOfBoundsStrategy.ZERO);
 }

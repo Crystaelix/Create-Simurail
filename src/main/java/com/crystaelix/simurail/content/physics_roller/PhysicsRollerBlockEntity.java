@@ -156,7 +156,7 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 		if(other instanceof PhysicsBogeyBlockEntity bogey) {
 			bogeyPos = bogey.getBlockPos();
 			shareValuesToAdjacent();
-		}		
+		}
 	}
 
 	@Override

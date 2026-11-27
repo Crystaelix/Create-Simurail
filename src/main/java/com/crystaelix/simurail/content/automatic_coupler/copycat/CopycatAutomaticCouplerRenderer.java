@@ -158,7 +158,7 @@ public class CopycatAutomaticCouplerRenderer extends SmartBlockEntityRenderer<Co
 
 		restPose.lerp(endPose, endF, interpPose);
 
-		for(int i = 0; i < shape.quadCount(); ++i) { 
+		for(int i = 0; i < shape.quadCount(); ++i) {
 			shape.quad(i, facing, selfQuad);
 			shape.quad(i, Direction.EAST, partnerQuad);
 			partnerQuad.sub(shape.anchor(Direction.EAST, dir0));

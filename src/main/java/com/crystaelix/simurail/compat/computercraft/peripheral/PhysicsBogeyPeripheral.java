@@ -142,7 +142,7 @@ public class PhysicsBogeyPeripheral extends SyncedPeripheral<PhysicsBogeyBlockEn
 	@LuaFunction
 	public final int getControlMode() {
 		if(blockEntity.isUnpowered()) {
-			return blockEntity.getOptions().controlMode.unpoweredId();	
+			return blockEntity.getOptions().controlMode.unpoweredId();
 		}
 		else {
 			return blockEntity.getOptions().controlMode.ordinal();

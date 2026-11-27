@@ -22,7 +22,7 @@ public record BogeyLinkData(BlockPos position, Direction direction, ResourceLoca
 			Direction.STREAM_CODEC, BogeyLinkData::direction,
 			ResourceLocation.STREAM_CODEC, BogeyLinkData::dimension,
 			BogeyLinkData::new);
-	
+
 	public AABB getOutline() {
 		return AABB.ofSize(
 				position.getCenter().add(direction.getStepX() * 0.28125, 0, direction.getStepZ() * 0.28125),

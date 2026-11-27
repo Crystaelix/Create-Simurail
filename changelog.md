@@ -1,2 +1,2 @@
 # Changelog
-- `4933402` Add support for Loconautics schedule initiated decoupling *(TheLMiffy1111)*
+- `f1656dc` Add null check to fix #126, remove trailing whitespace *(TheLMiffy1111)*

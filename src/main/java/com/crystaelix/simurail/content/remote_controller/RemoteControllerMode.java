@@ -17,7 +17,8 @@ public enum RemoteControllerMode {
 	VERTICAL_MOVEMENT,
 	ENABLED,
 	STRENGTH,
-	STRENGTH_INVERTED;
+	STRENGTH_INVERTED,
+	REVERSE;
 
 	public static final IntFunction<RemoteControllerMode> BY_ID = ByIdMap.continuous(RemoteControllerMode::ordinal, values(), OutOfBoundsStrategy.ZERO);
 	public static final StreamCodec<ByteBuf, RemoteControllerMode> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, RemoteControllerMode::ordinal);

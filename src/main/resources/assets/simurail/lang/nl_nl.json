@@ -140,6 +140,7 @@
 	"gui.simurail.remote_controller.mode.steering_right": "Naar rechts sturen",
 	"gui.simurail.remote_controller.mode.strength": "Kracht",
 	"gui.simurail.remote_controller.mode.strength_inverted": "Omgekeerde kracht",
+	"gui.simurail.remote_controller.mode.reverse": "Reverse",
 	"gui.simurail.remote_controller.mode.vertical_movement": "Verticale beweging in-/uitschakelen",
 	"gui.simurail.remote_controller.mode.enabled": "Physics gedrag in-/uitschakelen",
 

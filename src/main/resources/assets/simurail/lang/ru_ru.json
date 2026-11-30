@@ -140,6 +140,7 @@
 	"gui.simurail.remote_controller.mode.steering_right": "Поворот вправо на стрелке",
 	"gui.simurail.remote_controller.mode.strength": "Тяга",
 	"gui.simurail.remote_controller.mode.strength_inverted": "Инвертированная тяга",
+	"gui.simurail.remote_controller.mode.reverse": "Reverse",
 	"gui.simurail.remote_controller.mode.vertical_movement": "Переключить вертикальное перемещение",
 	"gui.simurail.remote_controller.mode.enabled": "Переключить физическое поведение",
 

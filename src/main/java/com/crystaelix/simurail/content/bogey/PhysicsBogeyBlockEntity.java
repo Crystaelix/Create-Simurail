@@ -159,6 +159,7 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 	protected Map<BlockPos, LongIntPair> remoteLeftSteerOverrides = new HashMap<>();
 	protected Map<BlockPos, LongIntPair> remoteRightSteerOverrides = new HashMap<>();
 	protected Map<BlockPos, LongIntPair> remoteStrengthOverrides = new HashMap<>();
+	protected Set<BlockPos> remoteReverses = new HashSet<>();
 
 	// Client rendering components
 	protected final MovingQuaternionfLerp renderPivotRot = MovingQuaternionfLerp.of(2);
@@ -503,6 +504,15 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 			remoteRightSteerOverrides.remove(controllerPos);
 		}
 	}
+	
+	public void setRemoteReverse(BlockPos controllerPos, boolean value) {
+		if(value) {
+			remoteReverses.add(controllerPos);
+		}
+		else {
+			remoteReverses.remove(controllerPos);
+		}
+	}
 
 	public void removeRemoteController(BlockPos controllerPos) {
 		links.remove(controllerPos);
@@ -510,6 +520,7 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 		remoteStrengthOverrides.remove(controllerPos);
 		remoteLeftSteerOverrides.remove(controllerPos);
 		remoteRightSteerOverrides.remove(controllerPos);
+		remoteReverses.remove(controllerPos);
 	}
 
 	public boolean hasNavigator() {
@@ -1073,7 +1084,7 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 	}
 
 	public float getStressSign() {
-		return Math.signum(options.getStress()) * Math.signum(getStressMultiplier());
+		return Math.signum(options.getStress()) * Math.signum(getStressMultiplier()) * (1 - 2 * (remoteReverses.size() & 1));
 	}
 
 	@Override

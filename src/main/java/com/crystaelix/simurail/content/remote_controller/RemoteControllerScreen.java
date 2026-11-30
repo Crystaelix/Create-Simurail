@@ -31,6 +31,7 @@ public class RemoteControllerScreen extends AbstractSimiScreen implements MenuAc
 			RemoteControllerMode.STEERING_RIGHT,
 			RemoteControllerMode.STRENGTH,
 			RemoteControllerMode.STRENGTH_INVERTED,
+			RemoteControllerMode.REVERSE,
 			RemoteControllerMode.VERTICAL_MOVEMENT,
 			RemoteControllerMode.ENABLED);
 	public static final List<Component> MODE_OPTIONS = List.of(
@@ -40,6 +41,7 @@ public class RemoteControllerScreen extends AbstractSimiScreen implements MenuAc
 			Component.translatable("gui.simurail.remote_controller.mode.steering_right"),
 			Component.translatable("gui.simurail.remote_controller.mode.strength"),
 			Component.translatable("gui.simurail.remote_controller.mode.strength_inverted"),
+			Component.translatable("gui.simurail.remote_controller.mode.reverse"),
 			Component.translatable("gui.simurail.remote_controller.mode.vertical_movement"),
 			Component.translatable("gui.simurail.remote_controller.mode.enabled"));
 

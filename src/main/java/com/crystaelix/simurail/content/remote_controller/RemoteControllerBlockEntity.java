@@ -85,7 +85,7 @@ public class RemoteControllerBlockEntity extends SmartBlockEntity implements Men
 		}
 		BlockPos pos = getBlockPos();
 		double range = SimurailConfig.server().blocks.remoteControllerRange.get();
-		double distSq = Sable.HELPER.distanceSquaredWithSubLevels(level, pos.getCenter(), getTargetPos().getCenter());
+		double distSq = Sable.HELPER.distanceSquaredWithSubLevels(level, pos.getCenter(), targetPos.getCenter());
 		if(level.getBlockEntity(targetPos) instanceof PhysicsBogeyBlockEntity bogey) {
 			if(distSq > range * range) {
 				bogey.removeRemoteController(pos);
@@ -99,6 +99,7 @@ public class RemoteControllerBlockEntity extends SmartBlockEntity implements Men
 			case STEERING_RIGHT -> bogey.setRemoteRightSteerOverride(pos, power);
 			case STRENGTH -> bogey.setRemoteStrengthOverride(pos, power);
 			case STRENGTH_INVERTED -> bogey.setRemoteStrengthOverride(pos, 15 - power);
+			case REVERSE -> bogey.setRemoteReverse(pos, power > 0);
 			case null, default -> {}
 			}
 		}
@@ -110,7 +111,7 @@ public class RemoteControllerBlockEntity extends SmartBlockEntity implements Men
 		}
 		BlockPos pos = getBlockPos();
 		double range = SimurailConfig.server().blocks.remoteControllerRange.get();
-		double distSq = Sable.HELPER.distanceSquaredWithSubLevels(level, pos.getCenter(), getTargetPos().getCenter());
+		double distSq = Sable.HELPER.distanceSquaredWithSubLevels(level, pos.getCenter(), targetPos.getCenter());
 		if(level.isLoaded(targetPos) && level.getBlockEntity(targetPos) instanceof PhysicsBogeyBlockEntity bogey) {
 			if(distSq > range * range) {
 				return;
@@ -144,6 +145,9 @@ public class RemoteControllerBlockEntity extends SmartBlockEntity implements Men
 
 	@Override
 	public void setTargetPos(BlockPos targetPos) {
+		if(this.targetPos != null && level.isLoaded(this.targetPos) && level.getBlockEntity(this.targetPos) instanceof PhysicsBogeyBlockEntity bogey) {
+			bogey.removeRemoteController(getBlockPos());
+		}
 		this.targetPos = targetPos;
 		if(targetPos != null) {
 			SubLevel targetSubLevel = Sable.HELPER.getContaining(level, targetPos);

@@ -19,5 +19,7 @@ public class SimurailNodeConfigurations {
 			simple(Direction.SOUTH);
 	public static final NodeConfigurator AUTOMATIC_COUPLER = new NodeConfigurator.Builder().
 			add(new Vec3(0.5, 0.5, 0.125)).
+			add(new Vec3(0.25, 0.5, 0.125)).
+			add(new Vec3(0.75, 0.5, 0.125)).
 			simple(Direction.SOUTH);
 }

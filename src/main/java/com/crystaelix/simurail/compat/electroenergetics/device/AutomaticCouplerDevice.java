@@ -29,6 +29,8 @@ public class AutomaticCouplerDevice extends SimpleElectricalDevice {
 			}
 			else if(be.isPrimary()) {
 				bridges.builder(pos).resistor(new InWorldNode(0, pos), new InWorldNode(0, be.getCouplerPartner()), 0.01);
+				bridges.builder(pos).resistor(new InWorldNode(1, pos), new InWorldNode(2, be.getCouplerPartner()), 0.01);
+				bridges.builder(pos).resistor(new InWorldNode(2, pos), new InWorldNode(1, be.getCouplerPartner()), 0.01);
 			}
 		}
 	}

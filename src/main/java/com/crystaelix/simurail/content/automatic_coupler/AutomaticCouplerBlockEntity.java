@@ -730,7 +730,7 @@ public class AutomaticCouplerBlockEntity extends SmartBlockEntity implements Men
 
 	@Override
 	public String getClipboardKey() {
-		return "gangway_frame";
+		return "simurail:coupler_gangway";
 	}
 
 	@Override

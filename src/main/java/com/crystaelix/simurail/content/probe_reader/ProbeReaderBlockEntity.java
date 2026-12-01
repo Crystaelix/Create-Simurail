@@ -15,8 +15,10 @@ import com.crystaelix.simurail.content.SimurailBlockEntities;
 import com.crystaelix.simurail.content.SimurailDataComponents;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyBlockEntity;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyProbeData;
+import com.crystaelix.simurail.content.remote_controller.RemoteControllerMode;
 import com.google.common.base.Predicates;
 import com.simibubi.create.compat.computercraft.AbstractComputerBehaviour;
+import com.simibubi.create.content.equipment.clipboard.ClipboardCloneable;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
@@ -40,7 +42,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
-public class ProbeReaderBlockEntity extends SmartBlockEntity implements MenuProvider, BogeyLinkable {
+public class ProbeReaderBlockEntity extends SmartBlockEntity implements MenuProvider, BogeyLinkable, ClipboardCloneable {
 
 	public static final Component NAME = Component.translatable("block.simurail.probe_reader");
 
@@ -249,6 +251,25 @@ public class ProbeReaderBlockEntity extends SmartBlockEntity implements MenuProv
 	public void remove() {
 		super.remove();
 		updateSelfAndAttached(getBlockState());
+	}
+
+	@Override
+	public String getClipboardKey() {
+		return "simurail:probe_reader";
+	}
+
+	@Override
+	public boolean writeToClipboard(HolderLookup.Provider registries, CompoundTag tag, Direction side) {
+		tag.put("options", options.write());
+		return true;
+	}
+
+	@Override
+	public boolean readFromClipboard(HolderLookup.Provider registries, CompoundTag tag, Player player, Direction side, boolean simulate) {
+		if(!simulate) {
+			options.read(tag.getCompound("options"));
+		}
+		return true;
 	}
 
 	@Override

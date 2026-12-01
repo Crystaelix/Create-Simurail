@@ -1215,7 +1215,7 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 
 	@Override
 	public String getClipboardKey() {
-		return isInverted() ? "inverted_physics_bogey" : "physics_bogey";
+		return isInverted() ? "simurail:inverted_physics_bogey" : "simurail:physics_bogey";
 	}
 
 	@Override

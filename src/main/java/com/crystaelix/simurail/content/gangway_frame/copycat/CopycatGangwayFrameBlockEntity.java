@@ -262,7 +262,7 @@ public class CopycatGangwayFrameBlockEntity extends CopycatBlockEntity implement
 
 	@Override
 	public String getClipboardKey() {
-		return "gangway_frame";
+		return "simurail:coupler_gangway";
 	}
 
 	@Override

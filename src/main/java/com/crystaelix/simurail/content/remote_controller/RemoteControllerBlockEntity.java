@@ -13,6 +13,7 @@ import com.crystaelix.simurail.content.bogey.PhysicsBogeyBlockEntity;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyOptions;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.compat.computercraft.AbstractComputerBehaviour;
+import com.simibubi.create.content.equipment.clipboard.ClipboardCloneable;
 import com.simibubi.create.content.redstone.displayLink.ClickToLinkBlockItem.ClickToLinkData;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -23,7 +24,7 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.createmod.catnip.data.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
@@ -35,7 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
-public class RemoteControllerBlockEntity extends SmartBlockEntity implements MenuProvider, BogeyLinkable {
+public class RemoteControllerBlockEntity extends SmartBlockEntity implements MenuProvider, BogeyLinkable, ClipboardCloneable {
 
 	public static final Component NAME = Component.translatable("block.simurail.remote_controller");
 
@@ -203,7 +204,26 @@ public class RemoteControllerBlockEntity extends SmartBlockEntity implements Men
 	}
 
 	@Override
-	protected void write(CompoundTag tag, Provider registries, boolean clientPacket) {
+	public String getClipboardKey() {
+		return "simurail:remote_controller";
+	}
+
+	@Override
+	public boolean writeToClipboard(HolderLookup.Provider registries, CompoundTag tag, Direction side) {
+		tag.putByte("mode", (byte)mode.ordinal());
+		return true;
+	}
+
+	@Override
+	public boolean readFromClipboard(HolderLookup.Provider registries, CompoundTag tag, Player player, Direction side, boolean simulate) {
+		if(!simulate) {
+			mode = RemoteControllerMode.BY_ID.apply(tag.getByte("mode"));
+		}
+		return true;
+	}
+
+	@Override
+	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.write(tag, registries, clientPacket);
 		tag.putByte("mode", (byte)mode.ordinal());
 		if(targetPos != null) {
@@ -219,13 +239,13 @@ public class RemoteControllerBlockEntity extends SmartBlockEntity implements Men
 	}
 
 	@Override
-	public void writeSafe(CompoundTag tag, Provider registries) {
+	public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
 		super.writeSafe(tag, registries);
 		tag.putByte("mode", (byte)mode.ordinal());
 	}
 
 	@Override
-	protected void read(CompoundTag tag, Provider registries, boolean clientPacket) {
+	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(tag, registries, clientPacket);
 		mode = RemoteControllerMode.BY_ID.apply(tag.getByte("mode"));
 		Pair<BlockPos, UUID> target = SchematicContextUtil.readTransform(

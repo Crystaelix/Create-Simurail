@@ -264,7 +264,7 @@ public class GangwayFrameBlockEntity extends SmartBlockEntity implements MenuPro
 
 	@Override
 	public String getClipboardKey() {
-		return "gangway_frame";
+		return "simurail:coupler_gangway";
 	}
 
 	@Override

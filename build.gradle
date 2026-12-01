@@ -197,17 +197,16 @@ dependencies {
 	neoForge "net.neoforged:neoforge:21.1.249"
 
 	// Dependencies
-	implementation("mezz.jei:jei-1.21.1-neoforge:19.44.0.405") {transitive = false}
-	//implementation("net.mezzdev.config:mezz_config-1.21.1-neoforge:0.7.1") {transitive = false}
-	//implementation("mezz.jei:jei-1.21.1-neoforge:19.57.0.450") {transitive = false}
+	implementation("net.mezzdev.config:mezz_config-1.21.1-neoforge:0.7.1") {transitive = false}
+	implementation("mezz.jei:jei-1.21.1-neoforge:19.57.0.450") {transitive = false}
 	implementation "com.tterrag.registrate:Registrate:MC1.21-1.3.0+67"
 	implementation "dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6-41"
 	implementation "net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1"
 	implementation("com.simibubi.create:create-1.21.1:6.0.10-280:slim") {transitive = false}
-	implementation("foundry.veil:veil-neoforge-1.21.1:4.1.4") {transitive = false}
+	implementation("foundry.veil:veil-neoforge-1.21.1:4.5.2") {transitive = false}
 	implementation "dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0"
 	implementation("dev.ryanhcode.sable:sable-neoforge-1.21.1:2.0.6") {transitive = false}
-	implementation("dev.simulated_team.simulated:simulated-neoforge-1.21.1:1.3.1") {transitive = false}
+	implementation("dev.simulated_team.simulated:simulated-neoforge-1.21.1:1.3.2") {transitive = false}
 
 	// Performance
 	runtimeOnly "curse.maven:yeetusexperimentus-635427:5444189"
@@ -220,26 +219,26 @@ dependencies {
 	def extra = ["runtimeOnly"]
 	def mods = [
 		// Compat
-		computercraft     : [configurations: compat, notation: "cc.tweaked:cc-tweaked-1.21.1-forge:1.120.2"],
-		electroenergetics : [configurations: compat, notation: "curse.maven:create-electro-energetics-1443327:8974177"],
+		computercraft     : [configurations: compat, notation: "cc.tweaked:cc-tweaked-1.21.1-forge:1.122.0"],
+		electroenergetics : [configurations: compat, notation: "curse.maven:create-electro-energetics-1443327:9173792"],
 		create_bb         : [configurations: compat, notation: "curse.maven:create-blocks-bogies-1317252:8723463"],
 		railways          : [configurations: compat, notation: "curse.maven:steam-n-rails-neoforge-1414670:8522154"],
-		kotlinforforge    : [configurations: compat, notation: "thedarkcolour:kotlinforforge-neoforge:5.12.0"],
-		railx             : [configurations: compat, notation: "com.lhwdev.minecraft:railx:0.2.0-build.15:mc1.21.1", dependsOn: ["kotlinforforge", "railways"]],
-		offroad           : [configurations: compat, notation: "dev.ryanhcode.offroad:offroad-neoforge-1.21.1:1.3.1", transitive: false],
-		copycats          : [configurations: compat, notation: "com.copycatsplus:copycats:3.0.8+mc.1.21.1-neoforge", transitive: false],
-		loconautics       : [configurations: compat, notation: "curse.maven:createloconautics-1793084:9581705"],
-		ip_aeronautics    : [configurations: compatNoRun, notation: "curse.maven:immersive-portals-aeronautics-1735987:9403303"],
+		kotlinforforge    : [configurations: compat, notation: "thedarkcolour:kotlinforforge-neoforge:5.13.0"],
+		railx             : [configurations: compat, notation: "com.lhwdev.minecraft:railx:0.2.0-build.18:mc1.21.1", dependsOn: ["kotlinforforge", "railways"]],
+		offroad           : [configurations: compat, notation: "dev.ryanhcode.offroad:offroad-neoforge-1.21.1:1.3.2", transitive: false],
+		copycats          : [configurations: compat, notation: "com.copycatsplus:copycats:3.0.11+mc.1.21.1-neoforge", transitive: false],
+		loconautics       : [configurations: compat, notation: "curse.maven:createloconautics-1793084:9821427"],
+		ip_aeronautics    : [configurations: compatNoRun, notation: "curse.maven:immersive-portals-aeronautics-1735987:9535741"],
 
 		// Testing
-		aeronautics           : [configurations: extra, notation: "dev.eriksonn.aeronautics:aeronautics-neoforge-1.21.1:1.3.1", transitive: false],
+		aeronautics           : [configurations: extra, notation: "dev.eriksonn.aeronautics:aeronautics-neoforge-1.21.1:1.3.2", transitive: false],
 		ritchiesprojectilelib : [configurations: extra, notation: "com.rbasamoyai:ritchiesprojectilelib:2.1.2+mc.1.21.1-neoforge"],
 		createbigcannons      : [configurations: extra, notation: "com.rbasamoyai:createbigcannons:5.11.7+mc.1.21.1", transitive: false, dependsOn: ["ritchiesprojectilelib"]],
-		transmission_linkage  : [configurations: extra, notation: "curse.maven:create-aeronautics-transmission-linkage-1548056:8790451"],
-		drive_by_wire         : [configurations: extra, notation: "curse.maven:drive-by-sable-1576519:8996636"],
-		aeronautics_toolgun   : [configurations: extra, notation: "curse.maven:create-aeronauticstoolgun-1521349:8701394"],
-		create_coasters       : [configurations: extra, notation: "curse.maven:create-coasters-simulated-1601871:8655742"],
-		ldlib2                : [configurations: extra, notation: "com.lowdragmc.ldlib2:ldlib2-neoforge-1.21.1:2.2.37:all", transitive: false],
+		transmission_linkage  : [configurations: extra, notation: "curse.maven:create-aeronautics-transmission-linkage-1548056:9392020"],
+		drive_by_wire         : [configurations: extra, notation: "curse.maven:drive-by-sable-1576519:9521524"],
+		aeronautics_toolgun   : [configurations: extra, notation: "curse.maven:create-aeronauticstoolgun-1521349:9472360"],
+		create_coasters       : [configurations: extra, notation: "curse.maven:create-coasters-simulated-1601871:9654233"],
+		ldlib2                : [configurations: extra, notation: "com.lowdragmc.ldlib2:ldlib2-neoforge-1.21.1:2.2.48:all", transitive: false],
 		schematic_tool        : [configurations: extra, notation: "curse.maven:sable-schematic-tool-1526951:8606655", dependsOn: ["ldlib2"]],
 		synaxis               : [configurations: extra, notation: "curse.maven:synaxis-1526348:8606652", dependsOn: ["ldlib2", "schematic_tool"]],
 		//pym                   : [configurations: extra, notation: "curse.maven:pym-1716583:9204280"],

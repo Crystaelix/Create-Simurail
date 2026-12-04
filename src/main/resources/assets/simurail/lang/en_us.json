@@ -112,6 +112,9 @@
 	"gui.simurail.physics_bogey.track_type": "Track Types",
 	"gui.simurail.physics_bogey.options": "Change Bogie Options",
 
+	"gui.simurail.automatic_coupler.type": "Type",
+	"gui.simurail.automatic_coupler.length": "Length",
+
 	"gui.simurail.gangway_frame.shape": "Shape",
 	"gui.simurail.gangway_frame.rest_length": "Rest Length",
 
@@ -370,6 +373,11 @@
 	"simurail_track_type.railways.wide": "Wide",
 	"simurail_track_type.railways.wide.short": "W",
 
+	"simurail_coupler_type.simurail.knuckle": "Knuckle",
+	"simurail_coupler_type.simurail.shibata": "Shibata",
+	"simurail_coupler_type.simurail.scharfenberg": "Scharfenberg",
+	"simurail_coupler_type.simurail.sa3": "SA-3",
+
 	"simurail.ponder.physics_bogey.intro.header": "Placing Structures on Train Tracks using Physics Bogies",
 	"simurail.ponder.physics_bogey.intro.text_1": "The Physics Bogie attaches Simulated Contraptions to Train Tracks",
 	"simurail.ponder.physics_bogey.intro.text_2": "Placing a Physics Bogie on a Train Track while sneaking directly creates a Simulated Contraption...",
@@ -421,8 +429,8 @@
 	"simurail.ponder.automatic_coupler.intro.header": "Connecting Structures with Automatic Couplers",
 	"simurail.ponder.automatic_coupler.intro.text_1": "Automatic Couplers automatically connect to each other when close together",
 	"simurail.ponder.automatic_coupler.intro.text_2": "Provide redstone power or right click with an empty hand while sneaking to disconnect",
-	"simurail.ponder.automatic_coupler.intro.text_3": "Right click with an empty hand to change the length",
-	"simurail.ponder.automatic_coupler.intro.text_4": "Right click with a Wrench to change the type",
+	"simurail.ponder.automatic_coupler.intro.text_3": "Right click with a wrench to change the length",
+	"simurail.ponder.automatic_coupler.intro.text_4": "Right click with a wrench to change the type",
 	"simurail.ponder.automatic_coupler.intro.text_5": "Automatic Couplers of different types cannot connect",
 
 	"simurail.ponder.gangway_frame.intro.header": "Connecting Structures with Gangway Frames",

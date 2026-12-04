@@ -112,6 +112,9 @@
 	"gui.simurail.physics_bogey.track_type": "Тип пути",
 	"gui.simurail.physics_bogey.options": "Изменить опции тележки",
 
+	"gui.simurail.automatic_coupler.type": "Тип",
+	"gui.simurail.automatic_coupler.length": "Длина",
+
 	"gui.simurail.gangway_frame.shape": "Форма",
 	"gui.simurail.gangway_frame.rest_length": "Длина в сложенном состоянии",
 
@@ -370,6 +373,11 @@
 	"simurail_track_type.railways.wide": "Ширококолейная",
 	"simurail_track_type.railways.wide.short": "W",
 
+	"simurail_coupler_type.simurail.knuckle": "Джанни",
+	"simurail_coupler_type.simurail.shibata": "Сибата",
+	"simurail_coupler_type.simurail.scharfenberg": "Шарфенберг",
+	"simurail_coupler_type.simurail.sa3": "СА-3",
+
 	"simurail.ponder.physics_bogey.intro.header": "Создание поезда с помощью Физических Тележек",
 	"simurail.ponder.physics_bogey.intro.text_1": "Физическая тележка позволяет Физическим конструкциям ездить по Железнодорожным путям",
 	"simurail.ponder.physics_bogey.intro.text_2": "Установка тележки в приседе на железнодорожном пути создаёт Физическую конструкцию...",
@@ -421,7 +429,7 @@
 	"simurail.ponder.automatic_coupler.intro.header": "Сцепка вагонов с помощью авто-сцепки",
 	"simurail.ponder.automatic_coupler.intro.text_1": "Авто-сцепки автоматически соединяются если находятся близко друг к другу",
 	"simurail.ponder.automatic_coupler.intro.text_2": "Подайте редстоун-сигнал на авто-сцепку или нажмите ПКМ в приседе, чтобы разъединить её",
-	"simurail.ponder.automatic_coupler.intro.text_3": "Нажмите ПКМ пустой рукой, чтобы изменить длину соединения",
+	"simurail.ponder.automatic_coupler.intro.text_3": "Нажмите ПКМ с гаечным ключом в руке, чтобы изменить длину соединения",
 	"simurail.ponder.automatic_coupler.intro.text_4": "Нажмите ПКМ с гаечным ключом в руке, чтобы изменить тип авто-сцепки",
 	"simurail.ponder.automatic_coupler.intro.text_5": "Авто-сцепки разных типов не могут быть сцеплены друг с другом",
 

@@ -10,9 +10,11 @@ import net.minecraft.core.BlockPos;
 public class AutomaticCouplerLengthInstruction extends PonderInstruction {
 
 	protected final BlockPos pos;
+	protected final float length;
 
-	public AutomaticCouplerLengthInstruction(BlockPos pos) {
+	public AutomaticCouplerLengthInstruction(BlockPos pos, float length) {
 		this.pos = pos;
+		this.length = length;
 	}
 
 	@Override
@@ -24,7 +26,7 @@ public class AutomaticCouplerLengthInstruction extends PonderInstruction {
 	public void tick(PonderScene scene) {
 		PonderLevel world = scene.getWorld();
 		if(world.getBlockEntity(pos) instanceof AutomaticCouplerBlockEntity be) {
-			be.cycleLength();
+			be.setCouplerLength(length);
 		}
 	}
 }

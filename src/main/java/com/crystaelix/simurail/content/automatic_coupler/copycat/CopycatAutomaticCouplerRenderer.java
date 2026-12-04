@@ -94,15 +94,12 @@ public class CopycatAutomaticCouplerRenderer extends SmartBlockEntityRenderer<Co
 			BlockState air = Blocks.AIR.defaultBlockState();
 			VertexConsumer vb = bufferSource.getBuffer(RenderType.solid());
 
-			PartialModel model = switch(be.couplerLengthMode) {
-			default -> SimurailPartialModels.COUPLER_BAR;
-			case 1 -> SimurailPartialModels.COUPLER_BAR_SHORT;
-			case 2 -> SimurailPartialModels.COUPLER_BAR_EXTRA_LONG;
-			};
-			CachedBuffers.partial(model, air).
+			float couplerScale = (be.couplerLength - 0.25F) / 0.6875F;
+			CachedBuffers.partial(SimurailPartialModels.COUPLER_BAR, air).
 			center().
 			translate(couplerOffset).
 			rotate(couplerRot).
+			scale(couplerScale, 1, 1).
 			color(be.color).
 			light(light).overlay(overlay).
 			renderInto(poseStack, vb);

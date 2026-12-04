@@ -1,5 +1,7 @@
 package com.crystaelix.simurail.content.automatic_coupler;
 
+import com.crystaelix.simurail.content.gangway_frame.GangwayFrameBlockShape;
+
 import net.createmod.catnip.gui.AbstractSimiScreen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.network.chat.Component;
@@ -20,12 +22,11 @@ public abstract class AutomaticCouplerBaseScreen extends AbstractSimiScreen impl
 	}
 
 	public static AutomaticCouplerBaseScreen create(AutomaticCouplerMenu menu, Inventory inv, Component title) {
-		//if(menu.gangway && menu.gangwayShape != GangwayFrameShape.NONE) {
-		//	return new AutomaticCouplerGangwayScreen(menu, title);
-		//}
-		//else {
-		//	return new AutomaticCouplerScreen(menu, title);
-		//}
-		return new AutomaticCouplerGangwayScreen(menu, title);
+		if(menu.gangway && menu.gangwayShape != GangwayFrameBlockShape.NONE) {
+			return new AutomaticCouplerGangwayScreen(menu, title);
+		}
+		else {
+			return new AutomaticCouplerScreen(menu, title);
+		}
 	}
 }

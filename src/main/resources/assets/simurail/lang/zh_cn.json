@@ -112,6 +112,9 @@
 	"gui.simurail.physics_bogey.track_type": "轨道类型",
 	"gui.simurail.physics_bogey.options": "更改转向架选项",
 
+	"gui.simurail.automatic_coupler.type": "类型",
+	"gui.simurail.automatic_coupler.length": "长度",
+
 	"gui.simurail.gangway_frame.shape": "形状",
 	"gui.simurail.gangway_frame.rest_length": "静止长度",
 
@@ -370,6 +373,11 @@
 	"simurail_track_type.railways.wide": "宽轨",
 	"simurail_track_type.railways.wide.short": "W",
 
+	"simurail_coupler_type.simurail.knuckle": "詹尼式",
+	"simurail_coupler_type.simurail.shibata": "柴田式",
+	"simurail_coupler_type.simurail.scharfenberg": "夏芬伯格式",
+	"simurail_coupler_type.simurail.sa3": "SA-3",
+
 	"simurail.ponder.physics_bogey.intro.header": "使用物理转向架在列车轨道上放置结构",
 	"simurail.ponder.physics_bogey.intro.text_1": "物理转向架将物理结构连接到列车轨道上",
 	"simurail.ponder.physics_bogey.intro.text_2": "潜行时在列车轨道上放置物理转向架会直接创建一个物理结构……",
@@ -421,7 +429,7 @@
 	"simurail.ponder.automatic_coupler.intro.header": "使用自动车钩连接结构",
 	"simurail.ponder.automatic_coupler.intro.text_1": "自动车钩在靠近时会自动相互连接",
 	"simurail.ponder.automatic_coupler.intro.text_2": "提供红石信号或潜行时空手右击以断开连接",
-	"simurail.ponder.automatic_coupler.intro.text_3": "空手右击以更改长度",
+	"simurail.ponder.automatic_coupler.intro.text_3": "使用扳手右击以更改长度",
 	"simurail.ponder.automatic_coupler.intro.text_4": "使用扳手右击以更改类型",
 	"simurail.ponder.automatic_coupler.intro.text_5": "不同类型的自动车钩之间无法相互连接",
 

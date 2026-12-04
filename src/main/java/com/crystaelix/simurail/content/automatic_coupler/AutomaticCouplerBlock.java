@@ -137,6 +137,18 @@ public class AutomaticCouplerBlock extends HorizontalDirectionalBlock implements
 		};
 	}
 
+	protected boolean hitCoupler(BlockState state, double hitX, double hitY, LevelReader level, BlockPos pos, Player player) {
+		return hitX >= 0.25 && hitX <= 0.75 && hitY >= 0.3125 && hitY <= 0.6875;
+	}
+
+	protected boolean hasGangway(BlockState state, BlockGetter level, BlockPos pos) {
+		return state.getValue(GANGWAY_SHAPE) != GangwayFrameBlockShape.NONE;
+	}
+
+	protected boolean hitGangway(BlockState state, double hitX, double hitY, LevelReader level, BlockPos pos, Player player) {
+		return hasGangway(state, level, pos) && (state.getValue(GANGWAY_SHAPE) == GangwayFrameBlockShape.D ? hitY <= 0.25 : hitY >= 0.75);
+	}
+
 	@Override
 	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
 		if(level.isClientSide()) {
@@ -163,20 +175,21 @@ public class AutomaticCouplerBlock extends HorizontalDirectionalBlock implements
 
 	@Override
 	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+		double hitX = state.getValue(FACING).getAxis().choose(hitResult.getLocation().z - pos.getZ(), 0, hitResult.getLocation().x - pos.getX());
 		double hitY = hitResult.getLocation().y - hitResult.getBlockPos().getY();
 		if(stack.getItem() instanceof DyeItem dye) {
-			if(hitY > 0.3 && hitY < 0.7) {
+			if(hitCoupler(state, hitX, hitY, level, pos, player)) {
 				withBlockEntityDo(level, pos, be -> be.setColor(dye.getDyeColor().getFireworkColor()));
 				level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
 			}
-			else {
+			else if(hitGangway(state, hitX, hitY, level, pos, player)) {
 				withBlockEntityDo(level, pos, be -> be.setGangwayColor(dye.getDyeColor().getFireworkColor()));
 				level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
 			}
 			return ItemInteractionResult.SUCCESS;
 		}
 		else if(stack.isEmpty()) {
-			if(hitY > 0.3 && hitY < 0.7) {
+			if(hitCoupler(state, hitX, hitY, level, pos, player)) {
 				if(player.isSecondaryUseActive()) {
 					if(!state.getValue(POWERED)) {
 						BlockState newState = state.setValue(POWERED, true).setValue(TRIGGERED, true);
@@ -189,13 +202,10 @@ public class AutomaticCouplerBlock extends HorizontalDirectionalBlock implements
 						BlockState newState = state.setValue(POWERED, false).setValue(TRIGGERED, false);
 						level.setBlock(pos, newState, UPDATE_CLIENTS);
 					}
-				}
-				else {
-					withBlockEntityDo(level, pos, AutomaticCouplerBlockEntity::cycleLength);
-					IWrenchable.playRotateSound(level, pos);
+					return ItemInteractionResult.SUCCESS;
 				}
 			}
-			else {
+			else if(hitGangway(state, hitX, hitY, level, pos, player)) {
 				if(!level.isClientSide()) {
 					withBlockEntityDo(level, pos, be -> {
 						if(be.getGangwayPartner() == null) {
@@ -206,8 +216,8 @@ public class AutomaticCouplerBlock extends HorizontalDirectionalBlock implements
 						}
 					});
 				}
+				return ItemInteractionResult.SUCCESS;
 			}
-			return ItemInteractionResult.SUCCESS;
 		}
 		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 	}
@@ -230,20 +240,22 @@ public class AutomaticCouplerBlock extends HorizontalDirectionalBlock implements
 	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
+		Player player = context.getPlayer();
+		double hitX = state.getValue(FACING).getAxis().choose(context.getClickLocation().z - pos.getZ(), 0, context.getClickLocation().x - pos.getX());
 		double hitY = context.getClickLocation().y - pos.getY();
-		if(hitY > 0.3 && hitY < 0.7) {
-			withBlockEntityDo(level, pos, AutomaticCouplerBlockEntity::cycleType);
-			IWrenchable.playRotateSound(level, pos);
-			return InteractionResult.SUCCESS;
-		}
-		else {
-			if(level.isClientSide()) {
-				return InteractionResult.SUCCESS;
+		if(hitCoupler(state, hitX, hitY, level, pos, player)) {
+			if(!level.isClientSide()) {
+				withBlockEntityDo(level, pos, be -> player.openMenu(be, buf -> AutomaticCouplerMenu.prepare(buf, be, false)));
 			}
-			Player player = context.getPlayer();
-			withBlockEntityDo(level, pos, be -> player.openMenu(be, buf -> AutomaticCouplerMenu.prepare(buf, be, true)));
 			return InteractionResult.SUCCESS;
 		}
+		else if(hitGangway(state, hitX, hitY, level, pos, player)) {
+			if(!level.isClientSide()) {
+				withBlockEntityDo(level, pos, be -> player.openMenu(be, buf -> AutomaticCouplerMenu.prepare(buf, be, true)));
+			}
+			return InteractionResult.SUCCESS;
+		}
+		return IWrenchable.super.onWrenched(state, context);
 	}
 
 	@Override
@@ -257,8 +269,9 @@ public class AutomaticCouplerBlock extends HorizontalDirectionalBlock implements
 		}
 		BlockPos pos = context.getClickedPos();
 		Player player = context.getPlayer();
+		double hitX = state.getValue(FACING).getAxis().choose(context.getClickLocation().z - pos.getZ(), 0, context.getClickLocation().x - pos.getX());
 		double hitY = context.getClickLocation().y - pos.getY();
-		boolean removedCoupler = hitY > 0.3 && hitY < 0.7;
+		boolean removedCoupler = !hitGangway(state, hitX, hitY, level, pos, player);
 		if(player != null && !player.isCreative()) {
 			ItemStack stack = removedCoupler ? SimurailBlocks.AUTOMATIC_COUPLER.asStack() : SimurailBlocks.GANGWAY_FRAME.asStack();
 			player.getInventory().placeItemBackInInventory(stack);

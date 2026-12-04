@@ -112,6 +112,9 @@
 	"gui.simurail.physics_bogey.track_type": "Types de voie",
 	"gui.simurail.physics_bogey.options": "Modifier les options du bogie",
 
+	"gui.simurail.automatic_coupler.type": "Type",
+	"gui.simurail.automatic_coupler.length": "Longueur",
+
 	"gui.simurail.gangway_frame.shape": "Forme",
 	"gui.simurail.gangway_frame.rest_length": "Longueur au repos",
 
@@ -370,6 +373,11 @@
 	"simurail_track_type.railways.wide": "Large",
 	"simurail_track_type.railways.wide.short": "L",
 
+	"simurail_coupler_type.simurail.knuckle": "Janney",
+	"simurail_coupler_type.simurail.shibata": "Shibata",
+	"simurail_coupler_type.simurail.scharfenberg": "Scharfenberg",
+	"simurail_coupler_type.simurail.sa3": "SA-3",
+
 	"simurail.ponder.physics_bogey.intro.header": "Placer des engins simulés sur des voies ferrées",
 	"simurail.ponder.physics_bogey.intro.text_1": "Le bogie dynamique maintient les engins simulés aux voies ferrées",
 	"simurail.ponder.physics_bogey.intro.text_2": "Placer un bogie dynamique sur une voie ferrée en étant accroupi crée directement un engin simulé...",
@@ -421,7 +429,7 @@
 	"simurail.ponder.automatic_coupler.intro.header": "Atteler des engins simulés avec des attelages automatiques",
 	"simurail.ponder.automatic_coupler.intro.text_1": "Les attelages automatiques se connectent entre eux automatiquement lorsqu'ils sont proches",
 	"simurail.ponder.automatic_coupler.intro.text_2": "Alimentez en redstone ou faites un clic droit à main nue en étant accroupi pour le déconnecter",
-	"simurail.ponder.automatic_coupler.intro.text_3": "Faites un clic droit à main nue pour changer la longueur",
+	"simurail.ponder.automatic_coupler.intro.text_3": "Faites un clic droit avec une clé pour changer la longueur",
 	"simurail.ponder.automatic_coupler.intro.text_4": "Faites un clic droit avec une clé pour changer le type",
 	"simurail.ponder.automatic_coupler.intro.text_5": "Des attelages automatiques de types différents ne peuvent pas se connecter entre eux",
 

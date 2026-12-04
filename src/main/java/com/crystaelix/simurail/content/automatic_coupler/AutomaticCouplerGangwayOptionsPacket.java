@@ -14,7 +14,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-
 public record AutomaticCouplerGangwayOptionsPacket(ResourceKey<Level> dimension, BlockPos pos, GangwayFrameBlockShape shape, float restLength) implements CustomPacketPayload {
 
 	public static final Type<AutomaticCouplerGangwayOptionsPacket> TYPE = new Type<>(Simurail.id("automatic_coupler_gangway_options"));

@@ -15,7 +15,6 @@ import com.crystaelix.simurail.content.SimurailBlockEntities;
 import com.crystaelix.simurail.content.SimurailDataComponents;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyBlockEntity;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyProbeData;
-import com.crystaelix.simurail.content.remote_controller.RemoteControllerMode;
 import com.google.common.base.Predicates;
 import com.simibubi.create.compat.computercraft.AbstractComputerBehaviour;
 import com.simibubi.create.content.equipment.clipboard.ClipboardCloneable;

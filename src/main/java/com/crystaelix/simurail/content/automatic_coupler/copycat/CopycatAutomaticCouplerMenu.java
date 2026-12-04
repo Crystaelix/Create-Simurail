@@ -1,5 +1,6 @@
 package com.crystaelix.simurail.content.automatic_coupler.copycat;
 
+import com.crystaelix.simurail.api.coupler.CouplerType;
 import com.crystaelix.simurail.content.SimurailMenus;
 
 import net.minecraft.core.BlockPos;
@@ -17,8 +18,8 @@ public class CopycatAutomaticCouplerMenu extends AbstractContainerMenu {
 
 	protected final ResourceKey<Level> dimension;
 	protected final BlockPos pos;
-	//protected final boolean isShort;
-	//protected final CouplerType couplerType;
+	protected final float couplerLength;
+	protected final CouplerType couplerType;
 	protected final float gangwayRestLength;
 	protected final boolean gangway;
 
@@ -26,8 +27,8 @@ public class CopycatAutomaticCouplerMenu extends AbstractContainerMenu {
 		super(type, windowId);
 		dimension = ResourceKey.streamCodec(Registries.DIMENSION).decode(extraData);
 		pos = extraData.readBlockPos();
-		//isShort = extraData.readBoolean();
-		//couplerType = CouplerType.STREAM_CODEC.decode(extraData);
+		couplerLength = extraData.readFloat();
+		couplerType = CouplerType.STREAM_CODEC.decode(extraData);
 		gangwayRestLength = extraData.readFloat();
 		gangway = extraData.readBoolean();
 	}
@@ -36,8 +37,8 @@ public class CopycatAutomaticCouplerMenu extends AbstractContainerMenu {
 		super(SimurailMenus.COPYCAT_AUTOMATIC_COUPLER.get(), windowId);
 		dimension = be.getLevel().dimension();
 		pos = be.getBlockPos();
-		//isShort = be.isShort;
-		//couplerType = be.type;
+		couplerLength = be.couplerLength;
+		couplerType = be.type;
 		gangwayRestLength = be.gangwayRestLength;
 		gangway = false;
 	}
@@ -45,8 +46,8 @@ public class CopycatAutomaticCouplerMenu extends AbstractContainerMenu {
 	public static void prepare(RegistryFriendlyByteBuf extraData, CopycatAutomaticCouplerBlockEntity be, boolean gangway) {
 		ResourceKey.streamCodec(Registries.DIMENSION).encode(extraData, be.getLevel().dimension());
 		extraData.writeBlockPos(be.getBlockPos());
-		//extraData.writeBoolean(be.isShort);
-		//CouplerType.STREAM_CODEC.encode(extraData, be.type);
+		extraData.writeFloat(be.couplerLength);
+		CouplerType.STREAM_CODEC.encode(extraData, be.type);
 		extraData.writeFloat(be.gangwayRestLength);
 		extraData.writeBoolean(gangway);
 	}

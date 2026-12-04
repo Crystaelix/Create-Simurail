@@ -37,14 +37,8 @@ public class CopycatAutomaticCouplerVisual extends AbstractBlockEntityVisual<Cop
 	public CopycatAutomaticCouplerVisual(VisualizationContext context, CopycatAutomaticCouplerBlockEntity blockEntity, float partialTick) {
 		super(context, blockEntity, partialTick);
 
-		lengthMode = blockEntity.couplerLengthMode;
-		PartialModel barModel = switch(lengthMode) {
-		default -> SimurailPartialModels.COUPLER_BAR;
-		case 1 -> SimurailPartialModels.COUPLER_BAR_SHORT;
-		case 2 -> SimurailPartialModels.COUPLER_BAR_EXTRA_LONG;
-		};
 		bar = instancerProvider().
-				instancer(InstanceTypes.TRANSFORMED, Models.partial(barModel)).
+				instancer(InstanceTypes.TRANSFORMED, Models.partial(SimurailPartialModels.COUPLER_BAR)).
 				createInstance();
 
 		type = blockEntity.type;
@@ -55,17 +49,6 @@ public class CopycatAutomaticCouplerVisual extends AbstractBlockEntityVisual<Cop
 
 	@Override
 	public void beginFrame(DynamicVisual.Context context) {
-		if(blockEntity.couplerLengthMode != lengthMode) {
-			lengthMode = blockEntity.couplerLengthMode;
-			PartialModel barModel = switch(lengthMode) {
-			default -> SimurailPartialModels.COUPLER_BAR;
-			case 1 -> SimurailPartialModels.COUPLER_BAR_SHORT;
-			case 2 -> SimurailPartialModels.COUPLER_BAR_EXTRA_LONG;
-			};
-			instancerProvider().
-			instancer(InstanceTypes.TRANSFORMED, Models.partial(barModel)).
-			stealInstance(bar);
-		}
 		if(blockEntity.type != type) {
 			type = blockEntity.type;
 			instancerProvider().
@@ -102,11 +85,13 @@ public class CopycatAutomaticCouplerVisual extends AbstractBlockEntityVisual<Cop
 			couplerRot.nlerp(targetRot, 0.5F);
 		}
 
+		float couplerScale = (blockEntity.couplerLength - 0.25F) / 0.6875F;
 		bar.setIdentityTransform().
 		translate(visualPos).
 		center().
 		translate(couplerOffset).
 		rotate(couplerRot).
+		scale(couplerScale, 1, 1).
 		colorRgb(blockEntity.color).
 		setChanged();
 

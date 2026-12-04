@@ -50,7 +50,6 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -129,12 +128,16 @@ public abstract class CopycatAutomaticCouplerBlock extends WaterloggedCopycatBlo
 	@Override
 	public abstract VoxelShape getSubLevelCollisionShape(BlockGetter blockGetter, BlockState state);
 
+	protected boolean hitCoupler(BlockState state, double hitX, double hitY, LevelReader level, BlockPos pos, Player player) {
+		return hitX >= 0.25 && hitX <= 0.75 && hitY >= 0.3125 && hitY <= 0.6875;
+	}
+
 	protected boolean hasGangway(BlockState state, BlockGetter level, BlockPos pos) {
 		return state.getValue(SHAPE) != CopycatAutomaticCouplerShape.FULL && state.getValue(GANGWAY);
 	}
 
-	protected boolean hitGangway(BlockState state, Vec3 hitLocation, LevelReader level, BlockPos pos, Player player) {
-		return hasGangway(state, level, pos) && (state.getValue(SHAPE) == CopycatAutomaticCouplerShape.TOP ? hitLocation.y <= 0.25 : hitLocation.y >= 0.75);
+	protected boolean hitGangway(BlockState state, double hitX, double hitY, LevelReader level, BlockPos pos, Player player) {
+		return hasGangway(state, level, pos) && (state.getValue(SHAPE) == CopycatAutomaticCouplerShape.TOP ? hitY <= 0.25 : hitY >= 0.75);
 	}
 
 	protected GangwayFrameBlockShape getGangwayShape(BlockState state, BlockGetter level, BlockPos pos) {
@@ -172,18 +175,18 @@ public abstract class CopycatAutomaticCouplerBlock extends WaterloggedCopycatBlo
 		double hitX = state.getValue(FACING).getAxis().choose(hitResult.getLocation().z - pos.getZ(), 0, hitResult.getLocation().x - pos.getX());
 		double hitY = hitResult.getLocation().y - hitResult.getBlockPos().getY();
 		if(stack.getItem() instanceof DyeItem dye) {
-			if(hitX >= 0.25 && hitX <= 0.75 && hitY >= 0.3125 && hitY <= 0.6875) {
+			if(hitCoupler(state, hitX, hitY, level, pos, player)) {
 				withCouplerBlockEntityDo(level, pos, be -> be.setColor(dye.getDyeColor().getFireworkColor()));
 				level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
 			}
-			else if(hitGangway(state, hitResult.getLocation().subtract(Vec3.atLowerCornerOf(pos)), level, pos, player)){
+			else if(hitGangway(state, hitX, hitY, level, pos, player)) {
 				withCouplerBlockEntityDo(level, pos, be -> be.setGangwayColor(dye.getDyeColor().getFireworkColor()));
 				level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS);
 			}
 			return ItemInteractionResult.SUCCESS;
 		}
 		else if(stack.isEmpty()) {
-			if(hitX >= 0.25 && hitX <= 0.75 && hitY >= 0.3125 && hitY <= 0.6875) {
+			if(hitCoupler(state, hitX, hitY, level, pos, player)) {
 				if(player.isSecondaryUseActive()) {
 					if(!state.getValue(POWERED)) {
 						BlockState newState = state.setValue(POWERED, true).setValue(TRIGGERED, true);
@@ -196,14 +199,10 @@ public abstract class CopycatAutomaticCouplerBlock extends WaterloggedCopycatBlo
 						BlockState newState = state.setValue(POWERED, false).setValue(TRIGGERED, false);
 						level.setBlock(pos, newState, UPDATE_CLIENTS);
 					}
+					return ItemInteractionResult.SUCCESS;
 				}
-				else {
-					withCouplerBlockEntityDo(level, pos, CopycatAutomaticCouplerBlockEntity::cycleLength);
-					IWrenchable.playRotateSound(level, pos);
-				}
-				return ItemInteractionResult.SUCCESS;
 			}
-			else if(hitGangway(state, hitResult.getLocation().subtract(Vec3.atLowerCornerOf(pos)), level, pos, player)){
+			else if(hitGangway(state, hitX, hitY, level, pos, player)) {
 				if(!level.isClientSide()) {
 					withCouplerBlockEntityDo(level, pos, be -> {
 						if(be.getGangwayPartner() == null) {
@@ -224,10 +223,10 @@ public abstract class CopycatAutomaticCouplerBlock extends WaterloggedCopycatBlo
 	public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
 		double hitX = state.getValue(FACING).getAxis().choose(target.getLocation().z - pos.getZ(), 0, target.getLocation().x - pos.getX());
 		double hitY = target.getLocation().y - pos.getY();
-		if(hitX >= 0.25 && hitX <= 0.75 && hitY >= 0.3125 && hitY <= 0.6875) {
+		if(hitCoupler(state, hitX, hitY, level, pos, player)) {
 			return new ItemStack(this);
 		}
-		else if(hitGangway(state, target.getLocation().subtract(Vec3.atLowerCornerOf(pos)), level, pos, player)) {
+		else if(hitGangway(state, hitX, hitY, level, pos, player)) {
 			return SimurailBlocks.GANGWAY_FRAME.asStack();
 		}
 		return super.getCloneItemStack(state, target, level, pos, player);
@@ -240,12 +239,13 @@ public abstract class CopycatAutomaticCouplerBlock extends WaterloggedCopycatBlo
 		Player player = context.getPlayer();
 		double hitX = state.getValue(FACING).getAxis().choose(context.getClickLocation().z - pos.getZ(), 0, context.getClickLocation().x - pos.getX());
 		double hitY = context.getClickLocation().y - pos.getY();
-		if(hitX >= 0.25 && hitX <= 0.75 && hitY >= 0.3125 && hitY <= 0.6875) {
-			withCouplerBlockEntityDo(level, pos, CopycatAutomaticCouplerBlockEntity::cycleType);
-			IWrenchable.playRotateSound(level, pos);
+		if(hitCoupler(state, hitX, hitY, level, pos, player)) {
+			if(!level.isClientSide()) {
+				withCouplerBlockEntityDo(level, pos, be -> player.openMenu(be, buf -> CopycatAutomaticCouplerMenu.prepare(buf, be, false)));
+			}
 			return InteractionResult.SUCCESS;
 		}
-		else if(hitGangway(state, context.getClickLocation().subtract(Vec3.atLowerCornerOf(pos)), level, pos, player)) {
+		else if(hitGangway(state, hitX, hitY, level, pos, player)) {
 			if(!level.isClientSide()) {
 				withCouplerBlockEntityDo(level, pos, be -> player.openMenu(be, buf -> CopycatAutomaticCouplerMenu.prepare(buf, be, true)));
 			}
@@ -265,7 +265,9 @@ public abstract class CopycatAutomaticCouplerBlock extends WaterloggedCopycatBlo
 		}
 		BlockPos pos = context.getClickedPos();
 		Player player = context.getPlayer();
-		boolean removedCoupler = !hitGangway(state, context.getClickLocation().subtract(Vec3.atLowerCornerOf(pos)), level, pos, player);
+		double hitX = state.getValue(FACING).getAxis().choose(context.getClickLocation().z - pos.getZ(), 0, context.getClickLocation().x - pos.getX());
+		double hitY = context.getClickLocation().y - pos.getY();
+		boolean removedCoupler = !hitGangway(state, hitX, hitY, level, pos, player);
 		if(player != null && !player.isCreative()) {
 			ItemStack stack = removedCoupler ? new ItemStack(this) : SimurailBlocks.GANGWAY_FRAME.asStack();
 			player.getInventory().placeItemBackInInventory(stack);

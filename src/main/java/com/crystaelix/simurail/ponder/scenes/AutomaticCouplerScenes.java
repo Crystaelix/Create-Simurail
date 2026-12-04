@@ -1,5 +1,6 @@
 package com.crystaelix.simurail.ponder.scenes;
 
+import com.crystaelix.simurail.content.SimurailCouplers;
 import com.crystaelix.simurail.ponder.instruction.AutomaticCouplerLengthInstruction;
 import com.crystaelix.simurail.ponder.instruction.AutomaticCouplerTypeInstruction;
 import com.crystaelix.simurail.ponder.instruction.PhysicsBogeyVisualSpeedInstruction;
@@ -97,13 +98,12 @@ public class AutomaticCouplerScenes {
 		placeNearTarget().
 		text("3_length");
 		overlay.showControls(vector.centerOf(8, 2, 7), Pointing.DOWN, 60).
-		rightClick();
+		rightClick().withItem(AllItems.WRENCH.asStack());
 		scene.idle(70);
 
-		scene.addInstruction(new AutomaticCouplerLengthInstruction(grid.at(8, 2, 7)));
+		scene.addInstruction(new AutomaticCouplerLengthInstruction(grid.at(8, 2, 7), 1.5F));
 		scene.idle(30);
-		scene.addInstruction(new AutomaticCouplerLengthInstruction(grid.at(8, 2, 7)));
-		scene.addInstruction(new AutomaticCouplerLengthInstruction(grid.at(8, 2, 7)));
+		scene.addInstruction(new AutomaticCouplerLengthInstruction(grid.at(8, 2, 7), 1F));
 		scene.idle(10);
 
 		overlay.showText(60).
@@ -115,7 +115,7 @@ public class AutomaticCouplerScenes {
 		rightClick().withItem(AllItems.WRENCH.asStack());
 		scene.idle(70);
 
-		scene.addInstruction(new AutomaticCouplerTypeInstruction(grid.at(8, 2, 7)));
+		scene.addInstruction(new AutomaticCouplerTypeInstruction(grid.at(8, 2, 7), SimurailCouplers.SHIBATA));
 		scene.idle(10);
 		overlay.showText(60).
 		pointAt(vector.centerOf(8, 2, 7)).

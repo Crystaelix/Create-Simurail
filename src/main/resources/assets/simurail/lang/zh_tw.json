@@ -112,6 +112,9 @@
 	"gui.simurail.physics_bogey.track_type": "軌道類型",
 	"gui.simurail.physics_bogey.options": "更改轉向架選項",
 
+	"gui.simurail.automatic_coupler.type": "類型",
+	"gui.simurail.automatic_coupler.length": "長度",
+
 	"gui.simurail.gangway_frame.shape": "形狀",
 	"gui.simurail.gangway_frame.rest_length": "靜止長度",
 
@@ -370,6 +373,11 @@
 	"simurail_track_type.railways.wide": "寬軌",
 	"simurail_track_type.railways.wide.short": "W",
 
+	"simurail_coupler_type.simurail.knuckle": "詹尼式",
+	"simurail_coupler_type.simurail.shibata": "柴田式",
+	"simurail_coupler_type.simurail.scharfenberg": "夏芬博格式",
+	"simurail_coupler_type.simurail.sa3": "SA-3",
+
 	"simurail.ponder.physics_bogey.intro.header": "使用物理轉向架在列車軌道上放置結構",
 	"simurail.ponder.physics_bogey.intro.text_1": "物理轉向架將物理結構連接到列車軌道上",
 	"simurail.ponder.physics_bogey.intro.text_2": "潛行時在列車軌道上放置物理轉向架會直接創建一個物理結構…",
@@ -421,7 +429,7 @@
 	"simurail.ponder.automatic_coupler.intro.header": "使用自動連結器連接結構",
 	"simurail.ponder.automatic_coupler.intro.text_1": "自動連結器在靠近時會自動互相連接",
 	"simurail.ponder.automatic_coupler.intro.text_2": "提供紅石訊號或潛行時空手右鍵以斷開連接",
-	"simurail.ponder.automatic_coupler.intro.text_3": "空手右鍵以更改長度",
+	"simurail.ponder.automatic_coupler.intro.text_3": "使用扳手右鍵以更改長度",
 	"simurail.ponder.automatic_coupler.intro.text_4": "使用扳手右鍵以變更類型",
 	"simurail.ponder.automatic_coupler.intro.text_5": "不同類型的自動連結器之間無法相互連接",
 

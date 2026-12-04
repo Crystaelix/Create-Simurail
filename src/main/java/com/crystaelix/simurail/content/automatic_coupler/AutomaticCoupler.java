@@ -39,6 +39,8 @@ public interface AutomaticCoupler extends HorizontalPointing, ConnectorConnectab
 
 	double getCouplerLength();
 
+	void setCouplerLength(double length);
+
 	default Vector3d getCouplerEndPos(Vector3d dest) {
 		return JOMLConversion.atCenterOf(getBlockPos(), dest).fma(getCouplerLength() + 0.0625 - 0.5, getDirection());
 	}

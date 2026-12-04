@@ -194,11 +194,11 @@ dependencies {
 		officialMojangMappings()
 		parchment "org.parchmentmc.data:parchment-1.21.1:2024.11.17@zip"
 	}
-	neoForge "net.neoforged:neoforge:21.1.249"
+	neoForge "net.neoforged:neoforge:21.1.268"
 
 	// Dependencies
 	implementation("net.mezzdev.config:mezz_config-1.21.1-neoforge:0.7.1") {transitive = false}
-	implementation("mezz.jei:jei-1.21.1-neoforge:19.57.0.450") {transitive = false}
+	implementation("mezz.jei:jei-1.21.1-neoforge:19.76.1.484") {transitive = false}
 	implementation "com.tterrag.registrate:Registrate:MC1.21-1.3.0+67"
 	implementation "dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6-41"
 	implementation "net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1"
@@ -235,7 +235,7 @@ dependencies {
 		ritchiesprojectilelib : [configurations: extra, notation: "com.rbasamoyai:ritchiesprojectilelib:2.1.2+mc.1.21.1-neoforge"],
 		createbigcannons      : [configurations: extra, notation: "com.rbasamoyai:createbigcannons:5.11.7+mc.1.21.1", transitive: false, dependsOn: ["ritchiesprojectilelib"]],
 		transmission_linkage  : [configurations: extra, notation: "curse.maven:create-aeronautics-transmission-linkage-1548056:9392020"],
-		drive_by_wire         : [configurations: extra, notation: "curse.maven:drive-by-sable-1576519:9521524"],
+		drivebysable          : [configurations: extra, notation: "curse.maven:drive-by-sable-1576519:9521524"],
 		aeronautics_toolgun   : [configurations: extra, notation: "curse.maven:create-aeronauticstoolgun-1521349:9472360"],
 		create_coasters       : [configurations: extra, notation: "curse.maven:create-coasters-simulated-1601871:9654233"],
 		ldlib2                : [configurations: extra, notation: "com.lowdragmc.ldlib2:ldlib2-neoforge-1.21.1:2.2.48:all", transitive: false],

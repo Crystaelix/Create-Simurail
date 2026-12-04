@@ -18,7 +18,6 @@ import com.crystaelix.simurail.content.SimurailBlocks;
 import com.crystaelix.simurail.content.SimurailCouplers;
 import com.crystaelix.simurail.content.SimurailSoundEvents;
 import com.crystaelix.simurail.content.automatic_coupler.AutomaticCoupler;
-import com.crystaelix.simurail.content.automatic_coupler.AutomaticCouplerBlockEntity;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyBlockEntity;
 import com.crystaelix.simurail.content.connector.ConnectorConnectable;
 import com.crystaelix.simurail.content.gangway_frame.GangwayFrame;
@@ -69,7 +68,7 @@ public class CopycatAutomaticCouplerBlockEntity extends CopycatBlockEntity imple
 
 	protected boolean initialized = false;
 
-	protected int couplerLengthMode = 0; // 0=LONG, 1=SHORT, 2=EXTRA_LONG
+	protected float couplerLength = 0.9375F;
 	protected CouplerType type = SimurailCouplers.KNUCKLE;
 	protected int color = DyeColor.GRAY.getFireworkColor();
 
@@ -101,37 +100,6 @@ public class CopycatAutomaticCouplerBlockEntity extends CopycatBlockEntity imple
 	@Override
 	public Component getDisplayName() {
 		return SimurailBlocks.AUTOMATIC_COUPLER.get().getName();
-	}
-
-	public void cycleLength() {
-		if(partnerPos == null) {
-			couplerLengthMode = (couplerLengthMode + 1) % 3;
-		}
-		else if(couplerLengthMode != 2) {
-			couplerLengthMode = (couplerLengthMode + 1) % 2;
-		}
-		if(!level.isClientSide()) {
-			setChanged();
-			sendData();
-			if(partnerPos != null && Sable.HELPER.getContaining(this) instanceof ServerSubLevel subLevel) {
-				SubLevelPhysicsSystem physics = SubLevelPhysicsSystem.require(subLevel.getLevel());
-				physics.getPipeline().wakeUp(subLevel);
-			}
-		}
-	}
-
-	public void cycleType() {
-		type = CouplerTypeRegistry.next(type);
-		if(type == null) {
-			type = SimurailCouplers.KNUCKLE;
-		}
-		if(!level.isClientSide()) {
-			setChanged();
-			sendData();
-		}
-		if(partnerPos != null && level.getBlockEntity(partnerPos) instanceof AutomaticCoupler partner) {
-			partner.setCouplerType(type);
-		}
 	}
 
 	@Override
@@ -411,15 +379,27 @@ public class CopycatAutomaticCouplerBlockEntity extends CopycatBlockEntity imple
 			setChanged();
 			sendData();
 		}
+		if(partnerPos != null && level.getBlockEntity(partnerPos) instanceof AutomaticCoupler partner && partner.getCouplerType() != type) {
+			partner.setCouplerType(type);
+		}
 	}
 
 	@Override
 	public double getCouplerLength() {
-		return switch(couplerLengthMode) {
-		default -> AutomaticCouplerBlockEntity.LONG_LENGTH;
-		case 1 -> AutomaticCouplerBlockEntity.SHORT_LENGTH;
-		case 2 -> AutomaticCouplerBlockEntity.EXTRA_LONG_LENGTH;
-		} - 0.0625;
+		return couplerLength;
+	}
+
+	@Override
+	public void setCouplerLength(double length) {
+		couplerLength = Math.clamp((float)length, 0.4375F, 1.9375F);
+		if(!level.isClientSide()) {
+			setChanged();
+			sendData();
+			if(partnerPos != null && Sable.HELPER.getContaining(this) instanceof ServerSubLevel subLevel) {
+				SubLevelPhysicsSystem physics = SubLevelPhysicsSystem.require(subLevel.getLevel());
+				physics.getPipeline().wakeUp(subLevel);
+			}
+		}
 	}
 
 	@Override
@@ -731,7 +711,7 @@ public class CopycatAutomaticCouplerBlockEntity extends CopycatBlockEntity imple
 	@Override
 	public boolean writeToClipboard(HolderLookup.Provider registries, CompoundTag tag, Direction side) {
 		tag.putBoolean("coupler", true);
-		tag.putInt("coupler_length_mode", couplerLengthMode);
+		tag.putFloat("coupler_length", couplerLength);
 		tag.putString("coupler_type", type.id().toString());
 		tag.putInt("coupler_color", color);
 		if(getGangwayShape() != GangwayFrameBlockShape.NONE) {
@@ -751,8 +731,15 @@ public class CopycatAutomaticCouplerBlockEntity extends CopycatBlockEntity imple
 		if(simulate) {
 			return true;
 		}
+		if(tag.contains("coupler_length")) {
+			couplerLength = tag.getFloat("coupler_length");
+		}
 		if(tag.contains("coupler_length_mode")) {
-			couplerLengthMode = tag.getInt("coupler_length_mode");
+			couplerLength = switch(tag.getInt("coupler_length_mode")) {
+			case 1 -> 0.4375F;
+			case 2 -> 1.4375F;
+			default -> 0.9375F;
+			};
 		}
 		if(tag.contains("coupler_type")) {
 			type = CouplerTypeRegistry.get(ResourceLocation.tryParse(tag.getString("coupler_type")));
@@ -781,7 +768,7 @@ public class CopycatAutomaticCouplerBlockEntity extends CopycatBlockEntity imple
 	@Override
 	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.write(tag, registries, clientPacket);
-		tag.putInt("coupler_length_mode", couplerLengthMode);
+		tag.putFloat("coupler_length", couplerLength);
 		tag.putString("type", type.id().toString());
 		tag.putInt("color", color);
 
@@ -816,7 +803,7 @@ public class CopycatAutomaticCouplerBlockEntity extends CopycatBlockEntity imple
 	@Override
 	public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
 		super.writeSafe(tag, registries);
-		tag.putInt("coupler_length_mode", couplerLengthMode);
+		tag.putFloat("coupler_length", couplerLength);
 		tag.putString("type", type.id().toString());
 		tag.putInt("color", color);
 
@@ -828,7 +815,16 @@ public class CopycatAutomaticCouplerBlockEntity extends CopycatBlockEntity imple
 	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		super.read(tag, registries, clientPacket);
 
-		couplerLengthMode = tag.getInt("coupler_length_mode");
+		if(tag.contains("coupler_length")) {
+			couplerLength = tag.getFloat("coupler_length");
+		}
+		if(tag.contains("coupler_length_mode")) {
+			couplerLength = switch(tag.getInt("coupler_length_mode")) {
+			case 1 -> 0.4375F;
+			case 2 -> 1.4375F;
+			default -> 0.9375F;
+			};
+		}
 		if(tag.contains("type")) {
 			type = CouplerTypeRegistry.get(ResourceLocation.tryParse(tag.getString("type")));
 			if(type == null) {

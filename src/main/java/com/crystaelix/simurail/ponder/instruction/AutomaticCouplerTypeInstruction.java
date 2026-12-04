@@ -1,5 +1,6 @@
 package com.crystaelix.simurail.ponder.instruction;
 
+import com.crystaelix.simurail.api.coupler.CouplerType;
 import com.crystaelix.simurail.content.automatic_coupler.AutomaticCouplerBlockEntity;
 
 import net.createmod.ponder.api.level.PonderLevel;
@@ -10,9 +11,11 @@ import net.minecraft.core.BlockPos;
 public class AutomaticCouplerTypeInstruction extends PonderInstruction {
 
 	protected final BlockPos pos;
+	protected final CouplerType type;
 
-	public AutomaticCouplerTypeInstruction(BlockPos pos) {
+	public AutomaticCouplerTypeInstruction(BlockPos pos, CouplerType type) {
 		this.pos = pos;
+		this.type = type;
 	}
 
 	@Override
@@ -24,7 +27,7 @@ public class AutomaticCouplerTypeInstruction extends PonderInstruction {
 	public void tick(PonderScene scene) {
 		PonderLevel world = scene.getWorld();
 		if(world.getBlockEntity(pos) instanceof AutomaticCouplerBlockEntity be) {
-			be.cycleType();
+			be.setCouplerType(type);
 		}
 	}
 }

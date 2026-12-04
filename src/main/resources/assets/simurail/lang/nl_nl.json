@@ -112,6 +112,9 @@
 	"gui.simurail.physics_bogey.track_type": "Spoortypen",
 	"gui.simurail.physics_bogey.options": "Draaistelopties wijzigen",
 
+	"gui.simurail.automatic_coupler.type": "Type",
+	"gui.simurail.automatic_coupler.length": "Lengte",
+
 	"gui.simurail.gangway_frame.shape": "Vorm",
 	"gui.simurail.gangway_frame.rest_length": "Rustlengte",
 
@@ -367,6 +370,11 @@
 	"simurail_track_type.railways.wide": "Breedspoor",
 	"simurail_track_type.railways.wide.short": "B",
 
+	"simurail_coupler_type.simurail.knuckle": "Janney",
+	"simurail_coupler_type.simurail.shibata": "Shibata",
+	"simurail_coupler_type.simurail.scharfenberg": "Scharfenberg",
+	"simurail_coupler_type.simurail.sa3": "SA-3",
+
 	"simurail.ponder.physics_bogey.intro.header": "Constructies op treinsporen plaatsen met Physics draaistellen",
 	"simurail.ponder.physics_bogey.intro.text_1": "Het Physics draaistel koppelt simulated contraptions aan treinsporen",
 	"simurail.ponder.physics_bogey.intro.text_2": "Als je sluipt en een natuurkundig draaistel op een treinspoor plaatst, wordt er direct een simulated contraption gemaakt...",
@@ -418,7 +426,7 @@
 	"simurail.ponder.automatic_coupler.intro.header": "Constructies verbinden met automatische koppelingen",
 	"simurail.ponder.automatic_coupler.intro.text_1": "Automatische koppelingen verbinden automatisch met elkaar wanneer ze dicht genoeg bij elkaar zijn",
 	"simurail.ponder.automatic_coupler.intro.text_2": "Geef een redstone-signaal of houd de sluiptoets ingedrukt en klik met de rechtermuisknop en een lege hand om de koppeling los te maken",
-	"simurail.ponder.automatic_coupler.intro.text_3": "Klik met de rechtermuisknop en een lege hand om de lengte aan te passen",
+	"simurail.ponder.automatic_coupler.intro.text_3": "Klik met de rechtermuisknop met een moersleutel om de lengte aan te passen",
 	"simurail.ponder.automatic_coupler.intro.text_4": "Klik met de rechtermuisknop met een moersleutel om het type te wijzigen",
 	"simurail.ponder.automatic_coupler.intro.text_5": "Automatische koppelingen van verschillende types kunnen niet met elkaar verbinden",
 

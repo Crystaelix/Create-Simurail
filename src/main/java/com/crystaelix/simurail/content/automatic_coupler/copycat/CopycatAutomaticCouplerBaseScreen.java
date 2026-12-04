@@ -20,12 +20,11 @@ public abstract class CopycatAutomaticCouplerBaseScreen extends AbstractSimiScre
 	}
 
 	public static CopycatAutomaticCouplerBaseScreen create(CopycatAutomaticCouplerMenu menu, Inventory inv, Component title) {
-		//if(menu.gangway) {
-		//	return new CopycatAutomaticCouplerGangwayScreen(menu, title);
-		//}
-		//else {
-		//	return new CopycatAutomaticCouplerScreen(menu, title);
-		//}
-		return new CopycatAutomaticCouplerGangwayScreen(menu, title);
+		if(menu.gangway) {
+			return new CopycatAutomaticCouplerGangwayScreen(menu, title);
+		}
+		else {
+			return new CopycatAutomaticCouplerScreen(menu, title);
+		}
 	}
 }

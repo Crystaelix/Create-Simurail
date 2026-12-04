@@ -1,7 +1,10 @@
 package com.crystaelix.simurail.api.coupler;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+
+import com.google.common.collect.Streams;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
@@ -30,6 +33,12 @@ public class CouplerTypeRegistry {
 		synchronized(IDS) {
 			int toGet = Math.floorMod(IDS.getId(type) + 1, REGISTRY.size());
 			return IDS.byId(toGet);
+		}
+	}
+
+	public static List<CouplerType> getAll() {
+		synchronized(IDS) {
+			return Streams.stream(IDS).toList();
 		}
 	}
 }

@@ -66,6 +66,9 @@ import net.minecraft.world.phys.Vec3;
 //Copycat version of AutomaticCouplerBlockEntity
 public class CopycatAutomaticCouplerBlockEntity extends CopycatBlockEntity implements MenuProvider, BlockEntitySubLevelActor, AutomaticCoupler, GangwayFrame, ClipboardCloneable {
 
+	public static final double CONNECT_DIST_SQ = 0.1875 * 0.1875;
+	public static final double DISCONNECT_DIST_SQ = 0.375 * 0.375;
+	
 	protected boolean initialized = false;
 
 	protected float couplerLength = 0.9375F;
@@ -608,7 +611,7 @@ public class CopycatAutomaticCouplerBlockEntity extends CopycatBlockEntity imple
 	}
 
 	protected void findPartner(ServerSubLevel subLevel) {
-		double checkDistSq = disconnectHold ? 0.1 : 0.02;
+		double checkDistSq = disconnectHold ? DISCONNECT_DIST_SQ : CONNECT_DIST_SQ;
 		double minDistSq = Double.POSITIVE_INFINITY;
 		BlockPos pos = null;
 

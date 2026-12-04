@@ -65,9 +65,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class AutomaticCouplerBlockEntity extends SmartBlockEntity implements MenuProvider, BlockEntitySubLevelActor, AutomaticCoupler, GangwayFrame, ClipboardCloneable {
 
-	public static final double SHORT_LENGTH = 0.5;
-	public static final double LONG_LENGTH = 1;
-	public static final double EXTRA_LONG_LENGTH = 2;
+	public static final double CONNECT_DIST_SQ = 0.1875 * 0.1875;
+	public static final double DISCONNECT_DIST_SQ = 0.375 * 0.375;
 
 	protected boolean initialized = false;
 
@@ -614,7 +613,7 @@ public class AutomaticCouplerBlockEntity extends SmartBlockEntity implements Men
 	}
 
 	protected void findPartner(ServerSubLevel subLevel) {
-		double checkDistSq = disconnectHold ? 0.1 : 0.02;
+		double checkDistSq = disconnectHold ? DISCONNECT_DIST_SQ : CONNECT_DIST_SQ;
 		double minDistSq = Double.POSITIVE_INFINITY;
 		BlockPos pos = null;
 

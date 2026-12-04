@@ -77,6 +77,7 @@ public class PhysicsBogeyVisual extends ShaftVisual<PhysicsBogeyBlockEntity> imp
 
 		blockEntity.getRenderPivotOffset(partialTick, pivotOffset);
 		blockEntity.getRenderPivotRot(partialTick, pivotRot);
+		float axleOffset = (blockEntity.isInverted() ? 1 : -1) * blockEntity.options.getAxleOffset();
 
 		transformStack.pushPose();
 		transformStack.
@@ -84,7 +85,7 @@ public class PhysicsBogeyVisual extends ShaftVisual<PhysicsBogeyBlockEntity> imp
 		center().
 		translate(pivotOffset).
 		rotate(pivotRot).
-		translate(0, (blockEntity.isInverted() ? 1 : -1) * blockEntity.options.getAxleOffset(), 0).
+		translate(0, axleOffset, 0).
 		rotate(SimurailMathf.ROT_ZNYPXP).
 		translate(0, -1.5F - 0.0078125F, 0);
 		pivot.update(blockEntity.getBogeyData(), blockEntity.getWheelAngle(partialTick), transformStack.unwrap());
@@ -93,10 +94,11 @@ public class PhysicsBogeyVisual extends ShaftVisual<PhysicsBogeyBlockEntity> imp
 		ClientSubLevel selfSubLevel = Sable.HELPER.getContainingClient(blockEntity);
 
 		if(blockEntity.options.renderFrontConnector && blockEntity.connectionFront != null && level.getBlockEntity(blockEntity.connectionFront) instanceof PhysicsBogeyBlockEntity other) {
-			pivotRot.transform(blockEntity.getConnectorAnchorOffset(partialTick, true, anchorOffset)).add(pivotOffset);
+			pivotRot.transform(blockEntity.getConnectorAnchorOffset(partialTick, true, anchorOffset)).add(pivotOffset).add(0, axleOffset, 0);
 			other.getRenderPivotOffset(partialTick, otherPivotOffset);
 			other.getRenderPivotRot(partialTick, otherPivotRot);
-			otherPivotRot.transform(other.getConnectorAnchorOffset(partialTick, blockEntity.connectionFrontToFront, otherAnchorOffset)).add(otherPivotOffset);
+			float otherAxleOffset = (other.isInverted() ? 1 : -1) * other.options.getAxleOffset();
+			otherPivotRot.transform(other.getConnectorAnchorOffset(partialTick, blockEntity.connectionFrontToFront, otherAnchorOffset)).add(otherPivotOffset).add(0, otherAxleOffset, 0);
 
 			ClientSubLevel otherSubLevel = Sable.HELPER.getContainingClient(other);
 			if(selfSubLevel != otherSubLevel) {
@@ -155,10 +157,11 @@ public class PhysicsBogeyVisual extends ShaftVisual<PhysicsBogeyBlockEntity> imp
 		}
 
 		if(blockEntity.options.renderBackConnector && blockEntity.connectionBack != null && level.getBlockEntity(blockEntity.connectionBack) instanceof PhysicsBogeyBlockEntity other) {
-			pivotRot.transform(blockEntity.getConnectorAnchorOffset(partialTick, false, anchorOffset)).add(pivotOffset);
+			pivotRot.transform(blockEntity.getConnectorAnchorOffset(partialTick, false, anchorOffset)).add(pivotOffset).add(0, axleOffset, 0);
 			other.getRenderPivotOffset(partialTick, otherPivotOffset);
 			other.getRenderPivotRot(partialTick, otherPivotRot);
-			otherPivotRot.transform(other.getConnectorAnchorOffset(partialTick, blockEntity.connectionBackToFront, otherAnchorOffset)).add(otherPivotOffset);
+			float otherAxleOffset = (other.isInverted() ? 1 : -1) * other.options.getAxleOffset();
+			otherPivotRot.transform(other.getConnectorAnchorOffset(partialTick, blockEntity.connectionBackToFront, otherAnchorOffset)).add(otherPivotOffset).add(0, otherAxleOffset, 0);
 
 			ClientSubLevel otherSubLevel = Sable.HELPER.getContainingClient(other);
 			if(selfSubLevel != otherSubLevel) {

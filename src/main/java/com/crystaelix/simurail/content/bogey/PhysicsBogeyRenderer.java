@@ -45,6 +45,7 @@ public class PhysicsBogeyRenderer extends KineticBlockEntityRenderer<PhysicsBoge
 
 		be.getRenderPivotOffset(partialTick, pivotOffset);
 		be.getRenderPivotRot(partialTick, pivotRot);
+		float axleOffset = (be.isInverted() ? 1 : -1) * be.options.getAxleOffset();
 
 		PoseTransformStack transformStack = TransformStack.of(poseStack);
 		transformStack.pushPose();
@@ -52,7 +53,7 @@ public class PhysicsBogeyRenderer extends KineticBlockEntityRenderer<PhysicsBoge
 		center().
 		translate(pivotOffset).
 		rotate(pivotRot).
-		translate(0, (be.isInverted() ? 1 : -1) * be.options.getAxleOffset(), 0).
+		translate(0, axleOffset, 0).
 		rotate(SimurailMathf.ROT_ZNYPXP);
 		BogeySubtype type = be.options.type;
 		type.style().render(type.size(), partialTick, transformStack.unwrap(), bufferSource, light, overlay, be.getWheelAngle(partialTick), be.getBogeyData(), false);
@@ -62,10 +63,11 @@ public class PhysicsBogeyRenderer extends KineticBlockEntityRenderer<PhysicsBoge
 		VertexConsumer vb = bufferSource.getBuffer(RenderType.solid());
 
 		if(be.options.renderFrontConnector && be.connectionFront != null && level.getBlockEntity(be.connectionFront) instanceof PhysicsBogeyBlockEntity other) {
-			pivotRot.transform(be.getConnectorAnchorOffset(partialTick, true, anchorOffset)).add(pivotOffset);
+			pivotRot.transform(be.getConnectorAnchorOffset(partialTick, true, anchorOffset)).add(pivotOffset).add(0, axleOffset, 0);
 			other.getRenderPivotOffset(partialTick, otherPivotOffset);
 			other.getRenderPivotRot(partialTick, otherPivotRot);
-			otherPivotRot.transform(other.getConnectorAnchorOffset(partialTick, be.connectionFrontToFront, otherAnchorOffset)).add(otherPivotOffset);
+			float otherAxleOffset = (other.isInverted() ? 1 : -1) * other.options.getAxleOffset();
+			otherPivotRot.transform(other.getConnectorAnchorOffset(partialTick, be.connectionFrontToFront, otherAnchorOffset)).add(otherPivotOffset).add(0, otherAxleOffset, 0);
 
 			ClientSubLevel selfSubLevel = Sable.HELPER.getContainingClient(be);
 			ClientSubLevel otherSubLevel = Sable.HELPER.getContainingClient(other);
@@ -115,10 +117,11 @@ public class PhysicsBogeyRenderer extends KineticBlockEntityRenderer<PhysicsBoge
 		}
 
 		if(be.options.renderBackConnector && be.connectionBack != null && level.getBlockEntity(be.connectionBack) instanceof PhysicsBogeyBlockEntity other) {
-			pivotRot.transform(be.getConnectorAnchorOffset(partialTick, false, anchorOffset)).add(pivotOffset);
+			pivotRot.transform(be.getConnectorAnchorOffset(partialTick, false, anchorOffset)).add(pivotOffset).add(0, axleOffset, 0);
 			other.getRenderPivotOffset(partialTick, otherPivotOffset);
 			other.getRenderPivotRot(partialTick, otherPivotRot);
-			otherPivotRot.transform(other.getConnectorAnchorOffset(partialTick, be.connectionBackToFront, otherAnchorOffset)).add(otherPivotOffset);
+			float otherAxleOffset = (other.isInverted() ? 1 : -1) * other.options.getAxleOffset();
+			otherPivotRot.transform(other.getConnectorAnchorOffset(partialTick, be.connectionBackToFront, otherAnchorOffset)).add(otherPivotOffset).add(0, otherAxleOffset, 0);
 
 			ClientSubLevel selfSubLevel = Sable.HELPER.getContainingClient(be);
 			ClientSubLevel otherSubLevel = Sable.HELPER.getContainingClient(other);

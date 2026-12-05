@@ -13,8 +13,8 @@ public class SimurailOffroadPonderScenes {
 
 	// Offroad
 	private static final ResourceLocation BOREHEAD_BEARING_INTRO = Offroad.path("borehead_bearing/intro");
-	private static final ResourceLocation BOREHEAD_BEARING_EXCAVATING = Offroad.path("mechanical_roller/excavating");
-	private static final ResourceLocation BOREHEAD_BEARING_EFFICIENCY = Offroad.path("mechanical_roller/efficiency");
+	private static final ResourceLocation BOREHEAD_BEARING_EXCAVATING = Offroad.path("borehead_bearing/excavating");
+	private static final ResourceLocation BOREHEAD_BEARING_EFFICIENCY = Offroad.path("borehead_bearing/efficiency");
 
 	public static void register(PonderSceneRegistrationHelperExtension<ItemLike> helper) {
 		PonderSceneRegistrationHelper<ItemLike> offroadHelper = helper.simurail$withNamespace("offroad");

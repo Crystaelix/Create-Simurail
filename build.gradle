@@ -228,7 +228,7 @@ dependencies {
 		offroad           : [configurations: compat, notation: "dev.ryanhcode.offroad:offroad-neoforge-1.21.1:1.3.2", transitive: false],
 		copycats          : [configurations: compat, notation: "com.copycatsplus:copycats:3.0.11+mc.1.21.1-neoforge", transitive: false],
 		loconautics       : [configurations: compat, notation: "curse.maven:createloconautics-1793084:9821427"],
-		ip_aeronautics    : [configurations: compatNoRun, notation: "curse.maven:immersive-portals-aeronautics-1735987:9535741"],
+		ip_aeronautics    : [configurations: compatNoRun, notation: "curse.maven:immersive-portals-aeronautics-1735987:10029748"],
 
 		// Testing
 		aeronautics           : [configurations: extra, notation: "dev.eriksonn.aeronautics:aeronautics-neoforge-1.21.1:1.3.2", transitive: false],

@@ -666,9 +666,13 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 	}
 
 	protected void addMaterialSource(List<IItemHandler> sources, BlockPos rollerPos) {
-		IItemHandler source = level.getCapability(Capabilities.ItemHandler.BLOCK, rollerPos.above(), Direction.DOWN);
-		if(source != null) {
-			sources.add(source);
+		Direction mainDir = getBlockState().getValue(PhysicsRollerBlock.FACING);
+		Direction[] dirs = {Direction.UP, mainDir.getOpposite(), mainDir, Direction.DOWN, mainDir.getClockWise(), mainDir.getCounterClockWise()};
+		for(Direction dir : dirs) {
+			IItemHandler source = level.getCapability(Capabilities.ItemHandler.BLOCK, rollerPos.relative(dir), dir.getOpposite());
+			if(source != null) {
+				sources.add(source);
+			}
 		}
 	}
 

@@ -651,8 +651,6 @@ public class PhysicsBogeyAxle {
 	protected void updateForces(ServerSubLevel subLevel, double timeStep) {
 		if(!bogey.options.enabled) {
 			removeJoint();
-			resetSlip();
-			return;
 		}
 		if(trackSegment != null) {
 			removeAxleBox(subLevel);
@@ -665,7 +663,7 @@ public class PhysicsBogeyAxle {
 	}
 
 	protected void updateTrackForces(ServerSubLevel subLevel, double timeStep) {
-		if(!bogey.options.enabled || trackSegment == null) {
+		if(trackSegment == null) {
 			removeJoint();
 			return;
 		}
@@ -730,17 +728,19 @@ public class PhysicsBogeyAxle {
 			}
 		}
 
-		QueuedForceGroup tractionGroup = subLevel.getOrCreateQueuedForceGroup(SimurailForceGroups.TRACTION.get());
-		tractionGroup.applyAndRecordPointForce(bogeyForceFrame.position, queuedTractionForce);
-		QueuedForceGroup brakeGroup = subLevel.getOrCreateQueuedForceGroup(SimurailForceGroups.BRAKE.get());
-		brakeGroup.applyAndRecordPointForce(bogeyForceFrame.position, queuedBrakeForce);
+		if(bogey.options.enabled) {
+			QueuedForceGroup tractionGroup = subLevel.getOrCreateQueuedForceGroup(SimurailForceGroups.TRACTION.get());
+			tractionGroup.applyAndRecordPointForce(bogeyForceFrame.position, queuedTractionForce);
+			QueuedForceGroup brakeGroup = subLevel.getOrCreateQueuedForceGroup(SimurailForceGroups.BRAKE.get());
+			brakeGroup.applyAndRecordPointForce(bogeyForceFrame.position, queuedBrakeForce);
 
-		if(trackSubLevel != null) {
-			queuedReactionForce.set(queuedTractionForce).add(queuedBrakeForce);
-			subLevel.logicalPose().transformNormal(queuedReactionForce);
-			trackSubLevelPose.transformNormalInverse(queuedReactionForce);
-			queuedReactionForce.negate();
-			RigidBodyHandle.of(trackSubLevel).applyImpulseAtPoint(trackFrame.position, queuedReactionForce);
+			if(trackSubLevel != null) {
+				queuedReactionForce.set(queuedTractionForce).add(queuedBrakeForce);
+				subLevel.logicalPose().transformNormal(queuedReactionForce);
+				trackSubLevelPose.transformNormalInverse(queuedReactionForce);
+				queuedReactionForce.negate();
+				RigidBodyHandle.of(trackSubLevel).applyImpulseAtPoint(trackFrame.position, queuedReactionForce);
+			}
 		}
 	}
 
@@ -792,13 +792,9 @@ public class PhysicsBogeyAxle {
 	}
 
 	protected void updateWorldForces(ServerSubLevel subLevel, double timeStep) {
-		if(!bogey.options.enabled || trackSegment != null || !bogey.options.type.groundDrivable()) {
+		if(trackSegment != null) {
 			return;
 		}
-		// TODO check if we want to move wheels out of ground
-		//createAxleBox(subLevel);
-
-		ServerLevel level = subLevel.getLevel();
 
 		SimurailPhysicsConfig config = SimurailConfig.server().physics;
 		double targetSpeedFactor = config.axleTargetSpeedFactor.get();
@@ -811,6 +807,7 @@ public class PhysicsBogeyAxle {
 			return;
 		}
 
+		ServerLevel level = subLevel.getLevel();
 		Pose3dc clipSubLevelPose = clipSubLevel == null ? SimurailMath.POSE_I : clipSubLevel.logicalPose();
 		MassData massData = subLevel.getMassTracker();
 
@@ -850,17 +847,22 @@ public class PhysicsBogeyAxle {
 			}
 		}
 
-		QueuedForceGroup tractionGroup = subLevel.getOrCreateQueuedForceGroup(SimurailForceGroups.TRACTION.get());
-		tractionGroup.applyAndRecordPointForce(bogeyForceFrame.position, queuedTractionForce);
-		QueuedForceGroup brakeGroup = subLevel.getOrCreateQueuedForceGroup(SimurailForceGroups.BRAKE.get());
-		brakeGroup.applyAndRecordPointForce(bogeyForceFrame.position, queuedBrakeForce);
+		if(bogey.options.enabled && bogey.options.type.groundDrivable()) {
+			QueuedForceGroup tractionGroup = subLevel.getOrCreateQueuedForceGroup(SimurailForceGroups.TRACTION.get());
+			tractionGroup.applyAndRecordPointForce(bogeyForceFrame.position, queuedTractionForce);
+			QueuedForceGroup brakeGroup = subLevel.getOrCreateQueuedForceGroup(SimurailForceGroups.BRAKE.get());
+			brakeGroup.applyAndRecordPointForce(bogeyForceFrame.position, queuedBrakeForce);
 
-		if(clipSubLevel != null) {
-			queuedReactionForce.set(queuedTractionForce).add(queuedBrakeForce);
-			subLevel.logicalPose().transformNormal(queuedReactionForce);
-			clipSubLevelPose.transformNormalInverse(queuedReactionForce);
-			queuedReactionForce.negate();
-			RigidBodyHandle.of(clipSubLevel).applyImpulseAtPoint(clipPos, queuedReactionForce);
+			if(clipSubLevel != null) {
+				queuedReactionForce.set(queuedTractionForce).add(queuedBrakeForce);
+				subLevel.logicalPose().transformNormal(queuedReactionForce);
+				clipSubLevelPose.transformNormalInverse(queuedReactionForce);
+				queuedReactionForce.negate();
+				RigidBodyHandle.of(clipSubLevel).applyImpulseAtPoint(clipPos, queuedReactionForce);
+			}
+
+			// TODO check if we want to move wheels out of ground
+			//createAxleBox(subLevel);
 		}
 	}
 

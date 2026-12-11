@@ -70,6 +70,9 @@ import it.unimi.dsi.fastutil.longs.LongIntPair;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
 import net.createmod.catnip.data.Pair;
+import net.createmod.catnip.lang.LangBuilder;
+import net.createmod.catnip.lang.LangNumberFormat;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -77,6 +80,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.util.Mth;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.Nameable;
@@ -504,7 +508,7 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 			remoteRightSteerOverrides.remove(controllerPos);
 		}
 	}
-	
+
 	public void setRemoteReverse(BlockPos controllerPos, boolean value) {
 		if(value) {
 			remoteReverses.add(controllerPos);
@@ -969,6 +973,39 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 		return getGroup().getBrakeStrength(this);
 	}
 
+	public String getBrakeSource() {
+		float[] brakeStrengths = new float[4];
+		brakeStrengths[0] = Mth.square(switch(options.controlMode) {
+		case BRAKING -> getControlStrength();
+		case BRAKING_INVERTED -> 1 - getControlStrength();
+		case null, default -> 0;
+		});
+		brakeStrengths[1] = getRemoteBrakeStrength();
+		if(computerBehaviour.hasAttachedComputer() && computerOverrides.overrideBrakeStrength) {
+			brakeStrengths[2] = computerOverrides.getBrakeStrength();
+		}
+		if(hasNavigator()) {
+			brakeStrengths[3] = navigatorBrakeOverride;
+		}
+		float strength = Floats.max(brakeStrengths);
+		if(strength > 0) {
+			return switch(Floats.indexOf(brakeStrengths, strength)) {
+			case 0 -> "redstone";
+			case 1 -> "remote_controller";
+			case 2 -> "computer";
+			case 3 -> "navigator";
+			default -> "none";
+			};
+		}
+		if(getGroupSteerValue() > 0) {
+			return "connector";
+		}
+		if(options.controlMode == PhysicsBogeyControlMode.BRAKING_INVERTED) {
+			return "redstone";
+		}
+		return "none";
+	}
+
 	public float getSteerValue() {
 		if(computerBehaviour.hasAttachedComputer() && computerOverrides.overrideSteerValue) {
 			return computerOverrides.getSteerValue();
@@ -1015,6 +1052,29 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 
 	public float getGroupSteerValue() {
 		return getGroup().getSteerValue(this);
+	}
+
+	public String getSteerSource() {
+		if(computerBehaviour.hasAttachedComputer() && computerOverrides.overrideSteerValue) {
+			return "computer";
+		}
+		int value = switch(getFacing()) {
+		case EAST -> level.getSignal(getBlockPos().south(), Direction.SOUTH) - level.getSignal(getBlockPos().north(), Direction.NORTH);
+		case WEST -> level.getSignal(getBlockPos().north(), Direction.NORTH) - level.getSignal(getBlockPos().south(), Direction.SOUTH);
+		case SOUTH -> level.getSignal(getBlockPos().west(), Direction.WEST) - level.getSignal(getBlockPos().east(), Direction.EAST);
+		case NORTH -> level.getSignal(getBlockPos().east(), Direction.EAST) - level.getSignal(getBlockPos().west(), Direction.WEST);
+		case null, default -> throw new IllegalArgumentException("Unexpected value: " + getFacing());
+		};
+		if(value != 0) {
+			return "redstone";
+		}
+		if(getRemoteSteerValue() != 0) {
+			return "remote_controller";
+		}
+		if(getGroupSteerValue() != 0) {
+			return "connector";
+		}
+		return "none";
 	}
 
 	@Override
@@ -1071,6 +1131,19 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 		return Math.min(value / 15F, 1);
 	}
 
+	public String getStressMultiplierSource() {
+		if(computerBehaviour.hasAttachedComputer() && computerOverrides.overrideStressMultiplier) {
+			return "computer";
+		}
+		if(getRemoteStrengthMultiplier() >= 0) {
+			return "remote_controller";
+		}
+		if(options.controlMode == PhysicsBogeyControlMode.STRENGTH || options.controlMode == PhysicsBogeyControlMode.STRENGTH_INVERTED) {
+			return "redstone";
+		}
+		return "none";
+	}
+
 	@Override
 	public float calculateStressApplied() {
 		if(!options.enabled || isUnpowered()) {
@@ -1085,6 +1158,68 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 
 	public float getStressSign() {
 		return Math.signum(options.getStress()) * Math.signum(getStressMultiplier()) * (1 - 2 * (remoteReverses.size() & 1));
+	}
+
+	@Override
+	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+
+		new LangBuilder("simurail").
+		translate("goggles.control_state").
+		forGoggles(tooltip);
+
+		float steerValue = getGroupSteerValue();
+		String steerSource = getSteerSource();
+
+		new LangBuilder("simurail").
+		translate("goggles.steering").
+		style(ChatFormatting.GRAY).
+		forGoggles(tooltip);
+
+		new LangBuilder("simurail").
+		translate("goggles.steering." + (steerValue < 0 ? "left" : steerValue > 0 ? "right" : "neutral")).
+		space().
+		text(LangNumberFormat.format(Math.abs(steerValue) * 100) + "%").
+		style(ChatFormatting.AQUA).
+		space().
+		add(ComponentUtils.wrapInSquareBrackets(Component.translatable("simurail.goggles.source." + steerSource)).withStyle(ChatFormatting.DARK_GRAY)).
+		forGoggles(tooltip, 1);
+
+		if(!options.enabled) {
+			return true;
+		}
+
+		float brakeValue = getGroupBrakeStrength();
+		String brakeSource = getBrakeSource();
+
+		new LangBuilder("simurail").
+		translate("goggles.braking").
+		style(ChatFormatting.GRAY).
+		forGoggles(tooltip);
+
+		new LangBuilder("simurail").
+		text(LangNumberFormat.format(brakeValue * 100) + "%").
+		style(ChatFormatting.AQUA).
+		space().
+		add(ComponentUtils.wrapInSquareBrackets(Component.translatable("simurail.goggles.source." + brakeSource)).withStyle(ChatFormatting.DARK_GRAY)).
+		forGoggles(tooltip, 1);
+
+		float strengthValue = getStressMultiplier();
+		String strengthSource = getStressMultiplierSource();
+
+		new LangBuilder("simurail").
+		translate("goggles.strength").
+		style(ChatFormatting.GRAY).
+		forGoggles(tooltip);
+
+		new LangBuilder("simurail").
+		text(LangNumberFormat.format(strengthValue * 100) + "%").
+		style(ChatFormatting.AQUA).
+		space().
+		add(ComponentUtils.wrapInSquareBrackets(Component.translatable("simurail.goggles.source." + strengthSource)).withStyle(ChatFormatting.DARK_GRAY)).
+		forGoggles(tooltip, 1);
+
+		return true;
 	}
 
 	@Override

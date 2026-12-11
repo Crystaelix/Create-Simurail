@@ -83,9 +83,9 @@ public class PhysicsBogeyGroup {
 	}
 
 	public float getBrakeStrength(PhysicsBogeyBlockEntity target) {
-		float steer = target.getBrakeStrength();
-		if(steer > 0) {
-			return steer;
+		float brake = target.getBrakeStrength();
+		if(brake > 0) {
+			return brake;
 		}
 		int index = bogeys.indexOf(target);
 		for(int i = 1;; ++i) {

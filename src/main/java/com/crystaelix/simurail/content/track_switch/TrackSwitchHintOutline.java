@@ -14,6 +14,7 @@ import com.simibubi.create.content.trains.graph.TrackNode;
 import com.simibubi.create.content.trains.graph.TrackNodeLocation;
 
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
+import net.createmod.catnip.data.Pair;
 import net.createmod.catnip.outliner.Outliner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
@@ -65,7 +66,7 @@ public class TrackSwitchHintOutline {
 								count();
 						if(exitCount > 1) {
 							Vec3 offset = edge.getDirection(false).normalize().scale(0.5).add(0, 0.5, 0);
-							Outliner.getInstance().showAABB(edge, AABB.ofSize(
+							Outliner.getInstance().showAABB(Pair.of("simurail.track_switch.target", edge), AABB.ofSize(
 									nodeLoc.getLocation().add(offset),
 									1, 1, 1)).
 							colored(graph.color).lineWidth(0.0625F);

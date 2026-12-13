@@ -14,7 +14,7 @@ public class SimurailPhysicsConfig extends SimurailBaseConfig {
 	public final ConfigFloat bogeyVerticalSpringMaxForce = f(10000, 0, Short.MAX_VALUE, "springMaxForce", Units.force, Comments.bogeyVerticalSpringMaxForce);
 
 	public final ConfigGroup bogeyLateral = group(2, "lateral", "Lateral Movement");
-	public final ConfigFloat bogeyLateralSpringFrequency = f(10, 0, Short.MAX_VALUE, "springFrequency", Units.angularVelocity, Comments.bogeyLateralSpringFrequency);
+	public final ConfigFloat bogeyLateralSpringFrequency = f(2, 0, Short.MAX_VALUE, "springFrequency", Units.angularVelocity, Comments.bogeyLateralSpringFrequency);
 	public final ConfigFloat bogeyLateralSpringDampingRate = f(1.25F, 0, Short.MAX_VALUE, "springDampingRate", Comments.bogeyLateralSpringDampingRate);
 	public final ConfigFloat bogeyLateralSpringMaxForce = f(10000, 0, Short.MAX_VALUE, "springMaxForce", Units.force, Comments.bogeyLateralSpringMaxForce);
 

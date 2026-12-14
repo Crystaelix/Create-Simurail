@@ -35,7 +35,7 @@ public record PhysicsBogeyRenderDataPacket(BlockPos pos, Vector3dc pivotOffset, 
 	}
 
 	public void handle(ClientPacketContext context) {
-		if(context.level().getBlockEntity(pos) instanceof PhysicsBogeyBlockEntity bogey) {
+		if(context.client().level.getBlockEntity(pos) instanceof PhysicsBogeyBlockEntity bogey) {
 			bogey.updateRenderData(pivotOffset, pivotRot, visualSpeed, slipSpeed, movementSpeed);
 		}
 	}

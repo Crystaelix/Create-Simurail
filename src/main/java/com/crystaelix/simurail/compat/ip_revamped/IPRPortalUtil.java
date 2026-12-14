@@ -5,11 +5,13 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
 import dev.ryanhcode.sable.util.SableNBTUtils;
+import iprevamped.api.IPPortalViewersAPI;
 import iprevamped.api.PortalMap;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
-import qouteall.imm_ptl.core.compat.sable_straddle.IPPortalIsometry;
-import qouteall.imm_ptl.core.compat.sable_straddle.IPPortalSimilarity;
 
 public class IPRPortalUtil {
 
@@ -78,5 +80,9 @@ public class IPRPortalUtil {
 				readVec3(tag.getCompound("dest")),
 				SableNBTUtils.readQuaternion(tag.getCompound("rotation")),
 				tag.contains("scale") ? tag.getDouble("scale") : 1);
+	}
+
+	public static void sendToPlayersSeeing(ServerLevel level, BlockPos pos, CustomPacketPayload payload) {
+		IPPortalViewersAPI.send(level, pos, payload);
 	}
 }

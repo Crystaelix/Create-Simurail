@@ -11,7 +11,6 @@ import iprevamped.api.PortalMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
-import qouteall.imm_ptl.core.compat.sable_straddle.IPPortalSimilarity;
 
 public final class IPRProjectedTrackSegment extends TrackSegment {
 

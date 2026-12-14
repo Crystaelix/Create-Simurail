@@ -10,7 +10,6 @@ import com.simibubi.create.content.trains.graph.TrackNodeLocation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
-import qouteall.imm_ptl.core.compat.sable_straddle.IPPortalIsometry;
 import qouteall.imm_ptl.core.compat.sable_straddle.IPPortalSimilarity;
 
 public final class IPAProjectedTrackSegment extends TrackSegment {

@@ -16,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import qouteall.imm_ptl.core.compat.sable_straddle.IPPortalIsometry;
+import qouteall.imm_ptl.core.compat.sable_straddle.IPPortalSimilarity;
 import qouteall.imm_ptl.core.portal.Portal;
 
 public class IPAPortalUtil {
@@ -46,42 +47,42 @@ public class IPAPortalUtil {
 		return null;
 	}
 
-	public static Vector3d transformPosition(Vector3dc pos, IPPortalIsometry isometry, Vector3d dest) {
-		Vec3 src = isometry.origin();
-		Vec3 dst = isometry.dest();
-		Quaterniondc rot = isometry.rotation();
-		return rot.transform(pos.sub(src.x, src.y, src.z, dest)).add(dst.x, dst.y, dst.z);
+	public static Vector3d transformPosition(Vector3dc pos, IPPortalSimilarity map, Vector3d dest) {
+		Vec3 src = map.origin();
+		Vec3 dst = map.dest();
+		Quaterniondc rot = map.rotation();
+		return rot.transform(pos.sub(src.x, src.y, src.z, dest)).mul(map.scale()).add(dst.x, dst.y, dst.z);
 	}
 
-	public static Vector3d transformPosition(Vector3dc pos, IPPortalIsometry isometry) {
-		return transformPosition(pos, isometry, new Vector3d());
+	public static Vector3d transformPosition(Vector3dc pos, IPPortalSimilarity map) {
+		return transformPosition(pos, map, new Vector3d());
 	}
 
-	public static Vector3d transformPositionInverse(Vector3dc pos, IPPortalIsometry isometry, Vector3d dest) {
-		Vec3 src = isometry.origin();
-		Vec3 dst = isometry.dest();
-		Quaterniondc rot = isometry.rotation();
-		return rot.transformInverse(pos.sub(dst.x, dst.y, dst.z, dest)).add(src.x, src.y, src.z);
+	public static Vector3d transformPositionInverse(Vector3dc pos, IPPortalSimilarity map, Vector3d dest) {
+		Vec3 src = map.origin();
+		Vec3 dst = map.dest();
+		Quaterniondc rot = map.rotation();
+		return rot.transformInverse(pos.sub(dst.x, dst.y, dst.z, dest)).div(map.scale()).add(src.x, src.y, src.z);
 	}
 
-	public static Vector3d transformPositionInverse(Vector3dc pos, IPPortalIsometry isometry) {
-		return transformPositionInverse(pos, isometry, new Vector3d());
+	public static Vector3d transformPositionInverse(Vector3dc pos, IPPortalSimilarity map) {
+		return transformPositionInverse(pos, map, new Vector3d());
 	}
 
-	public static Vector3d transformNormal(Vector3dc normal, IPPortalIsometry isometry, Vector3d dest) {
-		return isometry.rotation().transform(normal, dest);
+	public static Vector3d transformNormal(Vector3dc normal, IPPortalSimilarity map, Vector3d dest) {
+		return map.rotation().transform(normal, dest);
 	}
 
-	public static Vector3d transformNormal(Vector3dc pos, IPPortalIsometry isometry) {
-		return transformNormal(pos, isometry, new Vector3d());
+	public static Vector3d transformNormal(Vector3dc pos, IPPortalSimilarity map) {
+		return transformNormal(pos, map, new Vector3d());
 	}
 
-	public static Vector3d transformNormalInverse(Vector3dc normal, IPPortalIsometry isometry, Vector3d dest) {
-		return isometry.rotation().transformInverse(normal, dest);
+	public static Vector3d transformNormalInverse(Vector3dc normal, IPPortalSimilarity map, Vector3d dest) {
+		return map.rotation().transformInverse(normal, dest);
 	}
 
-	public static Vector3d transformNormalInverse(Vector3dc pos, IPPortalIsometry isometry) {
-		return transformNormalInverse(pos, isometry, new Vector3d());
+	public static Vector3d transformNormalInverse(Vector3dc pos, IPPortalSimilarity map) {
+		return transformNormalInverse(pos, map, new Vector3d());
 	}
 
 	public static CompoundTag writeVec3(Vec3 v) {
@@ -93,21 +94,24 @@ public class IPAPortalUtil {
 	}
 
 	public static Vec3 readVec3(CompoundTag tag) {
-        return new Vec3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"));
+		return new Vec3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"));
 	}
 
-	public static CompoundTag writeIsometry(IPPortalIsometry isometry) {
+	public static CompoundTag writePortalMap(IPPortalSimilarity map) {
 		CompoundTag tag = new CompoundTag();
-		tag.put("origin", writeVec3(isometry.origin()));
-		tag.put("dest", writeVec3(isometry.dest()));
-		tag.put("rotation", SableNBTUtils.writeQuaternion(isometry.rotation()));
+		tag.put("origin", writeVec3(map.origin()));
+		tag.put("dest", writeVec3(map.dest()));
+		tag.put("rotation", SableNBTUtils.writeQuaternion(map.rotation()));
+		tag.putDouble("scale", map.scale());
 		return tag;
 	}
 
-	public static IPPortalIsometry readIsometry(CompoundTag tag) {
-		return new IPPortalIsometry(
-				readVec3(tag.getCompound("origin")),
-				readVec3(tag.getCompound("dest")),
-				SableNBTUtils.readQuaternion(tag.getCompound("rotation")));
+	public static IPPortalSimilarity readPortalMap(CompoundTag tag) {
+		return new IPPortalSimilarity(
+				new IPPortalIsometry(
+						readVec3(tag.getCompound("origin")),
+						readVec3(tag.getCompound("dest")),
+						SableNBTUtils.readQuaternion(tag.getCompound("rotation"))),
+				tag.contains("scale") ? tag.getDouble("scale") : 1);
 	}
 }

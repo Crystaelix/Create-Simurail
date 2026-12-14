@@ -5,6 +5,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.crystaelix.simurail.content.automatic_coupler.AutomaticCouplerRenderer;
 import com.crystaelix.simurail.content.automatic_coupler.copycat.CopycatAutomaticCouplerRenderer;
+import com.crystaelix.simurail.content.bogey.PhysicsBogeyRenderer;
 import com.crystaelix.simurail.content.gangway_frame.GangwayFrameRenderer;
 import com.crystaelix.simurail.content.gangway_frame.copycat.CopycatGangwayFrameRenderer;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -15,6 +16,7 @@ import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import qouteall.imm_ptl.core.compat.sable_straddle.client.IPStraddleRender;
 
 @Mixin({
+	PhysicsBogeyRenderer.class,
 	AutomaticCouplerRenderer.class,
 	GangwayFrameRenderer.class,
 	CopycatAutomaticCouplerRenderer.class,

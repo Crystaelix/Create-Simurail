@@ -39,8 +39,8 @@
 		"GenericPonderSceneRegistrationHelperMixin",
 		"TrackTargetingClientMixin",
 
-		"compat.ip_aeronautics.ConnectionRendererMixin",
-		"compat.ip_aeronautics.ConnectionVisualMixin"
+		"compat.ip_revamped.ConnectionRendererMixin",
+		"compat.ip_revamped.ConnectionVisualMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

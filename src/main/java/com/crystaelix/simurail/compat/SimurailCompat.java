@@ -4,7 +4,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import com.crystaelix.simurail.Simurail;
-import com.crystaelix.simurail.compat.ip_aeronautics.IPAPortalUtil;
+import com.crystaelix.simurail.compat.ip_revamped.IPAPortalUtil;
 
 import foundry.veil.api.network.VeilPacketManager;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

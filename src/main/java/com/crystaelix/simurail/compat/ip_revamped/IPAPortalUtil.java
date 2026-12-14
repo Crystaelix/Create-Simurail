@@ -1,4 +1,4 @@
-package com.crystaelix.simurail.compat.ip_aeronautics;
+package com.crystaelix.simurail.compat.ip_revamped;
 
 import org.joml.Vector3d;
 import org.joml.Vector3dc;

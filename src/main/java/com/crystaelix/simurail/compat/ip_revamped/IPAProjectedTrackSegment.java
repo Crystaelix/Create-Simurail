@@ -1,4 +1,4 @@
-package com.crystaelix.simurail.compat.ip_aeronautics;
+package com.crystaelix.simurail.compat.ip_revamped;
 
 import java.util.Objects;
 

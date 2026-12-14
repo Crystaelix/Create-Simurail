@@ -4,7 +4,7 @@ import com.crystaelix.simurail.compat.SimurailCompat;
 import com.crystaelix.simurail.compat.computercraft.SimurailComputerCraftProxy;
 import com.crystaelix.simurail.compat.create_bb.SimurailBlocksBogiesCompat;
 import com.crystaelix.simurail.compat.electroenergetics.SimurailElectroEnergeticsCompat;
-import com.crystaelix.simurail.compat.ip_aeronautics.SimurailIPAeronauticsCompat;
+import com.crystaelix.simurail.compat.ip_revamped.SimurailIPAeronauticsCompat;
 import com.crystaelix.simurail.compat.loconautics.SimurailLoconauticsCompat;
 import com.crystaelix.simurail.compat.offroad.SimurailOffroadCompat;
 import com.crystaelix.simurail.compat.railways.SimurailRailwaysCompat;

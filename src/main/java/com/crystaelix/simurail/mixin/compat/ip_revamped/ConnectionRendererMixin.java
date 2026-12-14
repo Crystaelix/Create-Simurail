@@ -1,4 +1,4 @@
-package com.crystaelix.simurail.mixin.compat.ip_aeronautics;
+package com.crystaelix.simurail.mixin.compat.ip_revamped;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

@@ -28,7 +28,7 @@ public class SimurailMixinPlugin implements IMixinConfigPlugin {
 			return isLoaded("electroenergetics");
 		}
 		if(mixinClassName.contains("compat.ip_aeronautics.")) {
-			return isLoaded("ip_aeronautics");
+			return isLoaded("immersive_portals_revamped");
 		}
 		if(mixinClassName.contains("compat.offroad.")) {
 			return isLoaded("offroad");

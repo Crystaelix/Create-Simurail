@@ -12,7 +12,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
-import qouteall.imm_ptl.core.compat.sable_straddle.client.IPStraddleRender;
+import iprevamped.api.IPStraddleRenderAPI;
 
 @Mixin({
 	AutomaticCouplerRenderer.class,
@@ -24,8 +24,8 @@ public class ConnectionRendererMixin {
 
 	@WrapOperation(method = "renderSafe", at = @At(value = "INVOKE", target = "Ldev/ryanhcode/sable/sublevel/ClientSubLevel;renderPose(F)Ldev/ryanhcode/sable/companion/math/Pose3dc;"))
 	private Pose3dc simurail$unmapPose(ClientSubLevel subLevel, float partialTick, Operation<Pose3dc> original) {
-		if(IPStraddleRender.isProjecting()) {
-			return IPStraddleRender.realRenderPose(subLevel);
+		if(IPStraddleRenderAPI.isProjected(subLevel)) {
+			return IPStraddleRenderAPI.realPose(subLevel);
 		}
 		return original.call(subLevel, partialTick);
 	}

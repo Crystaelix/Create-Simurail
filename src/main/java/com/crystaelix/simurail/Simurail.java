@@ -86,7 +86,7 @@ public class Simurail {
 		event.enqueueWork(() -> {
 			SimurailCompat.BLOCKSBOGIES.ifLoaded(() -> () -> SimurailBlocksBogiesCompat.onCommonSetupLate());
 			SimurailCompat.RAILWAYS.ifLoaded(() -> () -> SimurailRailwaysCompat.onCommonSetupLate());
-			SimurailCompat.IPAERONAUTICS.ifLoaded(() -> () -> SimurailIPAeronauticsCompat.onCommonSetupLate());
+			SimurailCompat.IPREVAMPED.ifLoaded(() -> () -> SimurailIPAeronauticsCompat.onCommonSetupLate());
 			SimurailCompat.OFFROAD.ifLoaded(() -> () -> SimurailOffroadCompat.onCommonSetupLate());
 			SimurailCompat.LOCONAUTICS.ifLoaded(() -> () -> SimurailLoconauticsCompat.onCommonSetupLate());
 		});

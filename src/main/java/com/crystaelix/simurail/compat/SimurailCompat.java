@@ -12,7 +12,7 @@ public enum SimurailCompat {
 	ELECTROENERGETICS("electroenergetics"),
 	BLOCKSBOGIES("create_bb"),
 	IMMERSIVEPORTALS("imm_ptl"),
-	IPAERONAUTICS("ip_aeronautics"),
+	IPREVAMPED("immersive_portals_revamped"),
 	LOCONAUTICS("loconautics"),
 	OFFROAD("offroad"),
 	RAILWAYS(() -> isClassLoaded("com.railwayteam.railways.Railways")),

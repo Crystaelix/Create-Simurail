@@ -38,7 +38,7 @@ issueTrackerURL = "https://github.com/Crystaelix/Create-Simurail/issues"
 	versionRange = "[0.19.2,)"
 
 [[dependencies.simurail]]
-	modId = "ip_aeronautics"
+	modId = "immersive_portals_revamped"
 	type = "optional"
-	reason = "Create Simurail requires Immersive Portals: Aeronautics 2.8.0+."
-	versionRange = "[2.8.0,)"
+	reason = "Create Simurail requires Immersive Portals Revamped 3.0.0-beta or newer."
+	versionRange = "[3.0.0-beta,)"

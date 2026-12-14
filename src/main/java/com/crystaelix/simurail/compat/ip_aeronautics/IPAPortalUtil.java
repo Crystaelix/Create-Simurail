@@ -5,9 +5,13 @@ import org.joml.Vector3dc;
 
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.util.SableNBTUtils;
+import iprevamped.api.IPPortalViewersAPI;
 import iprevamped.api.PortalMap;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 public class IPAPortalUtil {
@@ -26,6 +30,10 @@ public class IPAPortalUtil {
 
 	public static Vector3d unmapDirection(Vector3dc dir, PortalMap map) {
 		return JOMLConversion.toJOML(map.unmapDirection(JOMLConversion.toMojang(dir)));
+	}
+
+	public static void sendToPlayersSeeing(ServerLevel level, BlockPos pos, CustomPacketPayload payload) {
+		IPPortalViewersAPI.send(level, pos, payload);
 	}
 
 	public static CompoundTag writeVec3(Vec3 v) {

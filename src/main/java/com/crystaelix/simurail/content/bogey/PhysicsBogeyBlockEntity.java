@@ -65,7 +65,6 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import dev.ryanhcode.sable.util.SableNBTUtils;
-import foundry.veil.api.network.VeilPacketManager;
 import it.unimi.dsi.fastutil.longs.LongIntPair;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
@@ -703,7 +702,7 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 					lastVisualSpeed != visualSpeed ||
 					lastSlipSpeed != slipSpeed ||
 					!Mth.equal(lastMovementSpeed, movementSpeed)) {
-				VeilPacketManager.tracking(this).sendPacket(new PhysicsBogeyRenderDataPacket(this));
+				SimurailCompat.sendToPlayersTracking(this, new PhysicsBogeyRenderDataPacket(this));
 			}
 			lastLocalPivotOffset.set(localPivotOffset);
 			lastLocalPivotRot.set(localPivotRot);

@@ -1,6 +1,7 @@
 package com.crystaelix.simurail.content.physics_roller;
 
 import com.crystaelix.simurail.Simurail;
+import com.crystaelix.simurail.compat.imm_ptl.ClientLevels;
 
 import foundry.veil.api.network.handler.ClientPacketContext;
 import io.netty.buffer.ByteBuf;
@@ -27,7 +28,7 @@ public record PhysicsRollerRenderDataPacket(BlockPos pos, float visualSpeed) imp
 	}
 
 	public void handle(ClientPacketContext context) {
-		if(context.level().getBlockEntity(pos) instanceof PhysicsRollerBlockEntity roller) {
+		if(ClientLevels.current().getBlockEntity(pos) instanceof PhysicsRollerBlockEntity roller) {
 			roller.visualSpeed = visualSpeed;
 		}
 	}

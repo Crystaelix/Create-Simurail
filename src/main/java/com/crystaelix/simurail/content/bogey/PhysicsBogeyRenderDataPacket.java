@@ -4,6 +4,7 @@ import org.joml.Quaterniondc;
 import org.joml.Vector3dc;
 
 import com.crystaelix.simurail.Simurail;
+import com.crystaelix.simurail.compat.imm_ptl.ClientLevels;
 import com.crystaelix.simurail.api.network.SimurailStreamCodecs;
 
 import foundry.veil.api.network.handler.ClientPacketContext;
@@ -35,7 +36,7 @@ public record PhysicsBogeyRenderDataPacket(BlockPos pos, Vector3dc pivotOffset, 
 	}
 
 	public void handle(ClientPacketContext context) {
-		if(context.level().getBlockEntity(pos) instanceof PhysicsBogeyBlockEntity bogey) {
+		if(ClientLevels.current().getBlockEntity(pos) instanceof PhysicsBogeyBlockEntity bogey) {
 			bogey.updateRenderData(pivotOffset, pivotRot, visualSpeed, slipSpeed, movementSpeed);
 		}
 	}

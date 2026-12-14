@@ -12,6 +12,7 @@ import org.joml.Vector3dc;
 
 import com.crystaelix.simurail.api.math.SimurailMath;
 import com.crystaelix.simurail.api.physics.HorizontalPointing;
+import com.crystaelix.simurail.compat.SimurailCompat;
 import com.crystaelix.simurail.config.SimurailConfig;
 import com.crystaelix.simurail.content.SimurailBlockTags;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyAxle;
@@ -37,7 +38,6 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import foundry.veil.api.network.VeilPacketManager;
 import net.createmod.catnip.data.Couple;
 import net.createmod.catnip.data.Iterate;
 import net.createmod.catnip.data.Pair;
@@ -236,7 +236,7 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 		if(!level.isClientSide()) {
 			updateMotion();
 			if(lastVisualSpeed != visualSpeed) {
-				VeilPacketManager.tracking(this).sendPacket(new PhysicsRollerRenderDataPacket(this));
+				SimurailCompat.sendToPlayersTracking(this, new PhysicsRollerRenderDataPacket(this));
 			}
 			lastVisualSpeed = visualSpeed;
 		}

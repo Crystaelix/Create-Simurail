@@ -20,6 +20,8 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import it.unimi.dsi.fastutil.objects.ObjectDoublePair;
 import net.minecraft.world.level.Level;
 import qouteall.imm_ptl.core.compat.sable_straddle.IPPortalIsometry;
+import qouteall.imm_ptl.core.compat.sable_straddle.IPPortalSimilarity;
+import qouteall.imm_ptl.core.compat.sable_straddle.IPShipScale;
 import qouteall.imm_ptl.core.compat.ship_portals.IPShipPortalAnchors;
 
 public class IPAProjectedTrackSegmentFinder implements TrackSegmentFinder {
@@ -38,18 +40,28 @@ public class IPAProjectedTrackSegmentFinder implements TrackSegmentFinder {
 		Vector3d dstGlobalDir = new Vector3d(globalDir);
 		Vector3d dstGlobalVert = new Vector3d(globalVert);
 
-		IPPortalIsometry isometry = session.simurail$isometry();
-		IPAPortalUtil.transformPosition(dstGlobalPos, isometry, dstGlobalPos);
-		IPAPortalUtil.transformNormal(dstGlobalDir, isometry, dstGlobalDir);
-		IPAPortalUtil.transformNormal(dstGlobalVert, isometry, dstGlobalVert);
+		IPPortalSimilarity map = session.simurail$map();
+		IPAPortalUtil.transformPosition(dstGlobalPos, map, dstGlobalPos);
+		IPAPortalUtil.transformNormal(dstGlobalDir, map, dstGlobalDir);
+		IPAPortalUtil.transformNormal(dstGlobalVert, map, dstGlobalVert);
 
-		ObjectDoublePair<? extends TrackSegment> dstSegment = TrackSegments.getSegmentFinders().
-				stream().
-				filter(f -> f != this).
-				map(f -> f.findTrackSegment(dstLevel, subLevel, dstGlobalPos, dstGlobalDir, dstGlobalVert, inverted, validTypes)).
-				filter(Objects::nonNull).
-				reduce((r, e) -> r.rightDouble() - e.rightDouble() > SimurailMath.EPSILON ? e : r).
-				orElse(null);
+		ObjectDoublePair<? extends TrackSegment> dstSegment;
+
+		Vector3d originalScale = new Vector3d(subLevel.logicalPose().scale());
+		subLevel.logicalPose().scale().mul(map.scale());
+
+		try {
+			dstSegment = TrackSegments.getSegmentFinders().
+					stream().
+					filter(f -> f != this).
+					map(f -> f.findTrackSegment(dstLevel, subLevel, dstGlobalPos, dstGlobalDir, dstGlobalVert, inverted, validTypes)).
+					filter(Objects::nonNull).
+					reduce((r, e) -> r.rightDouble() - e.rightDouble() > SimurailMath.EPSILON ? e : r).
+					orElse(null);
+		}
+		finally {
+			subLevel.logicalPose().scale().set(originalScale);
+		}
 
 		if(dstSegment == null) {
 			return null;
@@ -65,20 +77,24 @@ public class IPAProjectedTrackSegmentFinder implements TrackSegmentFinder {
 		if(mount != null) {
 			if(mount.destination() != null) {
 				Pose3dc pose = mount.destination().logicalPose();
-				isometry = new IPPortalIsometry(
-						isometry.origin(),
-						pose.transformPositionInverse(isometry.dest()),
-						pose.orientation().conjugate(new Quaterniond()).mul(isometry.rotation()));
+				map = new IPPortalSimilarity(
+						new IPPortalIsometry(
+								map.origin(),
+								pose.transformPositionInverse(map.dest()),
+								pose.orientation().conjugate(new Quaterniond()).mul(map.rotation())),
+						map.scale() / IPShipScale.of(pose));
 			}
 			if(mount.source() != null) {
 				Pose3dc pose = mount.source().logicalPose();
-				isometry = new IPPortalIsometry(
-						pose.transformPositionInverse(isometry.origin()),
-						isometry.dest(),
-						isometry.rotation().mul(pose.orientation(), new Quaterniond()));
+				map = new IPPortalSimilarity(
+						new IPPortalIsometry(
+								pose.transformPositionInverse(map.origin()),
+								map.dest(),
+								map.rotation().mul(pose.orientation(), new Quaterniond())),
+						IPShipScale.of(pose) / map.scale());
 			}
 		}
 
-		return ObjectDoublePair.of(new IPAProjectedTrackSegment(dstLevel.dimension(), isometry, dstSegment.first()), dstSegment.secondDouble());
+		return ObjectDoublePair.of(new IPAProjectedTrackSegment(dstLevel.dimension(), map, dstSegment.first()), dstSegment.secondDouble());
 	}
 }

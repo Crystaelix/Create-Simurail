@@ -27,7 +27,7 @@ public record PhysicsRollerRenderDataPacket(BlockPos pos, float visualSpeed) imp
 	}
 
 	public void handle(ClientPacketContext context) {
-		if(context.level().getBlockEntity(pos) instanceof PhysicsRollerBlockEntity roller) {
+		if(context.client().level.getBlockEntity(pos) instanceof PhysicsRollerBlockEntity roller) {
 			roller.visualSpeed = visualSpeed;
 		}
 	}

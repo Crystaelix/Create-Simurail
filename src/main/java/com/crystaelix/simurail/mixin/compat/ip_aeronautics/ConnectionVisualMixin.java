@@ -5,6 +5,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.crystaelix.simurail.content.automatic_coupler.AutomaticCouplerVisual;
 import com.crystaelix.simurail.content.automatic_coupler.copycat.CopycatAutomaticCouplerVisual;
+import com.crystaelix.simurail.content.bogey.PhysicsBogeyVisual;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
@@ -13,6 +14,7 @@ import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import qouteall.imm_ptl.core.compat.sable_straddle.client.IPStraddleRender;
 
 @Mixin({
+	PhysicsBogeyVisual.class,
 	AutomaticCouplerVisual.class,
 	CopycatAutomaticCouplerVisual.class,
 })

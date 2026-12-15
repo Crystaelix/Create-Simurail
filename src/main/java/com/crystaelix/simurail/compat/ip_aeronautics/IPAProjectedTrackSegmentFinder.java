@@ -45,18 +45,23 @@ public class IPAProjectedTrackSegmentFinder implements TrackSegmentFinder {
 		IPAPortalUtil.transformNormal(dstGlobalDir, map, dstGlobalDir);
 		IPAPortalUtil.transformNormal(dstGlobalVert, map, dstGlobalVert);
 
+		ObjectDoublePair<? extends TrackSegment> dstSegment;
+
 		Vector3d originalScale = new Vector3d(subLevel.logicalPose().scale());
 		subLevel.logicalPose().scale().mul(map.scale());
 
-		ObjectDoublePair<? extends TrackSegment> dstSegment = TrackSegments.getSegmentFinders().
-				stream().
-				filter(f -> f != this).
-				map(f -> f.findTrackSegment(dstLevel, subLevel, dstGlobalPos, dstGlobalDir, dstGlobalVert, inverted, validTypes)).
-				filter(Objects::nonNull).
-				reduce((r, e) -> r.rightDouble() - e.rightDouble() > SimurailMath.EPSILON ? e : r).
-				orElse(null);
-
-		subLevel.logicalPose().scale().set(originalScale);
+		try {
+			dstSegment = TrackSegments.getSegmentFinders().
+					stream().
+					filter(f -> f != this).
+					map(f -> f.findTrackSegment(dstLevel, subLevel, dstGlobalPos, dstGlobalDir, dstGlobalVert, inverted, validTypes)).
+					filter(Objects::nonNull).
+					reduce((r, e) -> r.rightDouble() - e.rightDouble() > SimurailMath.EPSILON ? e : r).
+					orElse(null);
+		}
+		finally {
+			subLevel.logicalPose().scale().set(originalScale);
+		}
 
 		if(dstSegment == null) {
 			return null;

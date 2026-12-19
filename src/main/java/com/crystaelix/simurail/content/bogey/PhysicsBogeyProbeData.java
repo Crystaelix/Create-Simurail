@@ -1,264 +1,252 @@
 package com.crystaelix.simurail.content.bogey;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.locks.StampedLock;
 
-import com.machinezoo.noexception.CloseableScope;
+import com.crystaelix.simurail.api.signal.SignalNameRegistry;
+import com.crystaelix.simurail.extension.SignalEdgeGroupExtension;
+import com.simibubi.create.Create;
+import com.simibubi.create.content.trains.graph.TrackNode;
+import com.simibubi.create.content.trains.signal.SignalBoundary;
+import com.simibubi.create.content.trains.signal.TrackEdgePoint;
+import com.simibubi.create.content.trains.station.GlobalStation;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class PhysicsBogeyProbeData {
 
-	private final StampedLock lock = new StampedLock();
+	protected final PhysicsBogeyBlockEntity bogey;
 
-	protected double stationDistance;
-	protected String stationName;
-	protected UUID stationId;
-	protected Vec3 stationPos;
-	protected BlockPos stationBlockPos;
-	protected boolean stationPowered;
-	protected double signalDistance;
-	protected List<String> signalNames;
-	protected Vec3 signalPos;
-	protected boolean signalAligned;
-	protected boolean signalBidirectional;
-	protected double occupiedSignalDistance;
-	protected List<String> occupiedSignalNames;
-	protected Vec3 occupiedSignalPos;
-	protected boolean occupiedSignalAligned;
-	protected boolean occupiedSignalBidirectional;
-	protected boolean occupiedSignalForced;
-	protected double discontinuityDistance;
+	protected List<PointData<?>> points = List.of();
 
-	protected PhysicsBogeyProbeData() {
-		reset();
+	public PhysicsBogeyProbeData(PhysicsBogeyBlockEntity bogey) {
+		this.bogey = bogey;
 	}
 
-	protected void reset() {
-		stationDistance = -1;
-		stationName = null;
-		stationPos = null;
-		stationBlockPos = null;
-		stationPowered = false;
-		signalDistance = -1;
-		signalNames = List.of();
-		signalPos = null;
-		signalAligned = false;
-		occupiedSignalDistance = -1;
-		occupiedSignalNames = List.of();
-		occupiedSignalPos = null;
-		occupiedSignalAligned = false;
-		occupiedSignalForced = false;
-		discontinuityDistance = -1;
+	public Level getLevel(ResourceKey<Level> dim) {
+		return ((ServerLevel)bogey.getLevel()).getServer().getLevel(dim);
 	}
 
-	protected CloseableScope writeScope() {
-		long stamp = lock.writeLock();
-		return () -> lock.unlockWrite(stamp);
+	protected void setPoints(List<PointData<?>> points) {
+		this.points = points;
 	}
 
-	protected CloseableScope readScope() {
-		long stamp = lock.readLock();
-		return () -> lock.unlockRead(stamp);
+	public List<PointData<?>> getPoints() {
+		return Collections.unmodifiableList(points);
 	}
 
-	public double getStationDistance() {
-		long stamp = lock.tryOptimisticRead();
-		double v = stationDistance;
-		if(lock.validate(stamp)) {
-			return v;
+	public StationData getStationData() {
+		List<PointData<?>> points = this.points;
+		for(PointData<?> point : points) {
+			if(point instanceof StationData station && station.primary) {
+				return station;
+			}
 		}
-		try(CloseableScope scope = readScope()) {
-			return stationDistance;
-		}
+		return null;
 	}
 
-	public String getStationName() {
-		long stamp = lock.tryOptimisticRead();
-		String v = stationName;
-		if(lock.validate(stamp)) {
-			return v;
+	public StationData getUnpoweredStationData() {
+		List<PointData<?>> points = this.points;
+		for(PointData<?> point : points) {
+			if(point instanceof StationData station && station.primary && !station.powered) {
+				return station;
+			}
 		}
-		try(CloseableScope scope = readScope()) {
-			return stationName;
-		}
+		return null;
 	}
 
-	public UUID getStationId() {
-		long stamp = lock.tryOptimisticRead();
-		UUID v = stationId;
-		if(lock.validate(stamp)) {
-			return v;
+	public StationData getPoweredStationData() {
+		List<PointData<?>> points = this.points;
+		for(PointData<?> point : points) {
+			if(point instanceof StationData station && station.primary && station.powered) {
+				return station;
+			}
 		}
-		try(CloseableScope scope = readScope()) {
-			return stationId;
-		}
+		return null;
 	}
 
-	public Vec3 getStationPos() {
-		long stamp = lock.tryOptimisticRead();
-		Vec3 v = stationPos;
-		if(lock.validate(stamp)) {
-			return v;
+	public SignalData getSignalData() {
+		List<PointData<?>> points = this.points;
+		for(PointData<?> point : points) {
+			if(point instanceof SignalData signal) {
+				return signal;
+			}
 		}
-		try(CloseableScope scope = readScope()) {
-			return stationPos;
-		}
+		return null;
 	}
 
-	public BlockPos getStationBlockPos() {
-		long stamp = lock.tryOptimisticRead();
-		BlockPos v = stationBlockPos;
-		if(lock.validate(stamp)) {
-			return v;
+	public SignalData getOccupiedSignalData() {
+		List<PointData<?>> points = this.points;
+		for(PointData<?> point : points) {
+			if(point instanceof SignalData signal) {
+				if(signal.occupied) {
+					return signal;
+				}
+				// Don't occupied an occupied signal after an opposite one
+				if(!signal.aligned) {
+					return signal;
+				}
+			}
 		}
-		try(CloseableScope scope = readScope()) {
-			return stationBlockPos;
-		}
+		return null;
 	}
 
-	public boolean isStationPowered() {
-		long stamp = lock.tryOptimisticRead();
-		boolean v = stationPowered;
-		if(lock.validate(stamp)) {
-			return v;
+	public SignalData getAlignedSignalData() {
+		List<PointData<?>> points = this.points;
+		for(PointData<?> point : points) {
+			if(point instanceof SignalData signal) {
+				// Don't return an aligned signal after an opposite one
+				return signal.aligned ? signal : null;
+			}
 		}
-		try(CloseableScope scope = readScope()) {
-			return stationPowered;
-		}
+		return null;
 	}
 
-	public double getSignalDistance() {
-		long stamp = lock.tryOptimisticRead();
-		double v = signalDistance;
-		if(lock.validate(stamp)) {
-			return v;
+	public SignalData getOppositeSignalData() {
+		List<PointData<?>> points = this.points;
+		for(PointData<?> point : points) {
+			if(point instanceof SignalData signal && !signal.aligned) {
+				return signal;
+			}
 		}
-		try(CloseableScope scope = readScope()) {
-			return signalDistance;
-		}
+		return null;
 	}
 
-	public List<String> getSignalNames() {
-		long stamp = lock.tryOptimisticRead();
-		List<String> v = signalNames;
-		if(lock.validate(stamp)) {
-			return v;
+	public DiscontinuityData getDiscontinuityData() {
+		List<PointData<?>> points = this.points;
+		for(PointData<?> point : points) {
+			if(point instanceof DiscontinuityData discontinuity) {
+				return discontinuity;
+			}
 		}
-		try(CloseableScope scope = readScope()) {
-			return signalNames;
-		}
+		return null;
 	}
 
-	public Vec3 getSignalPos() {
-		long stamp = lock.tryOptimisticRead();
-		Vec3 v = signalPos;
-		if(lock.validate(stamp)) {
-			return v;
-		}
-		try(CloseableScope scope = readScope()) {
-			return signalPos;
-		}
+	protected List<String> getSignalNames(SignalBoundary signal, TrackNode side) {
+		Set<BlockPos> signalBlocks = signal.blockEntities.get(signal.isPrimary(side)).keySet();
+		Level level = getLevel(side.getLocation().dimension);
+		return signalBlocks.stream().
+				flatMap(pos -> Direction.stream().flatMap(dir -> {
+					BlockPos relative = pos.relative(dir);
+					BlockState state = level.getBlockState(relative);
+					return SignalNameRegistry.getExtractors().stream().flatMap(e -> e.getSignalNames(state, level, relative, dir));
+				})).
+				filter(s -> !s.isBlank()).
+				toList();
 	}
 
-	public boolean isSignalAligned() {
-		long stamp = lock.tryOptimisticRead();
-		boolean v = signalAligned;
-		if(lock.validate(stamp)) {
-			return v;
+	public sealed class PointData<T extends TrackEdgePoint> permits StationData, SignalData, DiscontinuityData {
+
+		public final T edgePoint;
+		public final TrackNode side;
+		public final Vec3 pos;
+		public final double distance;
+
+		public final ResourceLocation type;
+		public final UUID id;
+		public final boolean primary;
+		public final boolean aligned;
+
+		public PointData(T edgePoint, TrackNode side, Vec3 pos, double distance) {
+			this.edgePoint = edgePoint;
+			this.side = side;
+			this.pos = pos;
+			this.distance = distance;
+			type = edgePoint == null ? null : edgePoint.getType().getId();
+			id = edgePoint == null ? null : edgePoint.id;
+			primary = edgePoint != null && edgePoint.isPrimary(side);
+			aligned = edgePoint != null && edgePoint.canNavigateVia(side);
 		}
-		try(CloseableScope scope = readScope()) {
-			return signalAligned;
+
+		public Map<String, Object> toPeripheralMap() {
+			Map<String, Object> map = new LinkedHashMap<>();
+			map.put("distance", distance);
+			map.put("pos", List.of(pos.x, pos.y, pos.z));
+			if(edgePoint != null) {
+				map.put("type", type.toString());
+				map.put("id", id.toString());
+				map.put("primary", primary);
+				map.put("aligned", aligned);
+			}
+			return map;
 		}
 	}
 
-	public boolean isSignalBidirectional() {
-		long stamp = lock.tryOptimisticRead();
-		boolean v = signalBidirectional;
-		if(lock.validate(stamp)) {
-			return v;
+	public final class StationData extends PointData<GlobalStation> {
+
+		public final String name;
+		public final BlockPos blockPos;
+		public final boolean powered;
+
+		public StationData(GlobalStation edgePoint, TrackNode side, Vec3 pos, double distance) {
+			super(Objects.requireNonNull(edgePoint), side, pos, distance);
+			name = edgePoint.name;
+			blockPos = edgePoint.blockEntityPos;
+			powered = getLevel(side.getLocation().dimension).hasNeighborSignal(blockPos);
 		}
-		try(CloseableScope scope = readScope()) {
-			return signalBidirectional;
+
+		@Override
+		public Map<String, Object> toPeripheralMap() {
+			Map<String, Object> map = super.toPeripheralMap();
+			map.put("name", name);
+			map.put("blockPos", List.of(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+			map.put("powered", powered);
+			return map;
 		}
 	}
 
-	public double getOccupiedSignalDistance() {
-		long stamp = lock.tryOptimisticRead();
-		double v = occupiedSignalDistance;
-		if(lock.validate(stamp)) {
-			return v;
+	public final class SignalData extends PointData<SignalBoundary> {
+
+		public final List<String> names;
+		public final boolean bidirectional;
+		public final boolean occupied;
+		public final boolean forced;
+
+		public SignalData(SignalBoundary edgePoint, TrackNode side, Vec3 pos, double distance) {
+			super(Objects.requireNonNull(edgePoint), side, pos, distance);
+			names = getSignalNames(edgePoint, side);
+			bidirectional = edgePoint.blockEntities.both(ps -> !ps.isEmpty());
+			forced = edgePoint.isForcedRed(side);
+			occupied = forced || ((SignalEdgeGroupExtension)Create.RAILWAYS.signalEdgeGroups.get(edgePoint.getGroup(side))).simurail$isOccupiedUnless(bogey.group);
 		}
-		try(CloseableScope scope = readScope()) {
-			return occupiedSignalDistance;
+
+		@Override
+		public Map<String, Object> toPeripheralMap() {
+			Map<String, Object> map = super.toPeripheralMap();
+			map.put("names", names);
+			map.put("bidirectional", bidirectional);
+			map.put("forced", forced);
+			map.put("occupied", occupied);
+			return map;
 		}
 	}
 
-	public List<String> getOccupiedSignalNames() {
-		long stamp = lock.tryOptimisticRead();
-		List<String> v = occupiedSignalNames;
-		if(lock.validate(stamp)) {
-			return v;
-		}
-		try(CloseableScope scope = readScope()) {
-			return occupiedSignalNames;
-		}
-	}
+	public final class DiscontinuityData extends PointData<TrackEdgePoint> {
 
-	public Vec3 getOccupiedSignalPos() {
-		long stamp = lock.tryOptimisticRead();
-		Vec3 v = occupiedSignalPos;
-		if(lock.validate(stamp)) {
-			return v;
-		}
-		try(CloseableScope scope = readScope()) {
-			return occupiedSignalPos;
-		}
-	}
+		public final boolean portal;
 
-	public boolean isOccupiedSignalAligned() {
-		long stamp = lock.tryOptimisticRead();
-		boolean v = occupiedSignalAligned;
-		if(lock.validate(stamp)) {
-			return v;
+		public DiscontinuityData(TrackEdgePoint edgePoint, TrackNode side, Vec3 pos, double distance, boolean portal) {
+			super(edgePoint, side, pos, distance);
+			this.portal = portal;
 		}
-		try(CloseableScope scope = readScope()) {
-			return occupiedSignalAligned;
-		}
-	}
 
-	public boolean isOccupiedSignalBidirectional() {
-		long stamp = lock.tryOptimisticRead();
-		boolean v = occupiedSignalBidirectional;
-		if(lock.validate(stamp)) {
-			return v;
-		}
-		try(CloseableScope scope = readScope()) {
-			return occupiedSignalBidirectional;
-		}
-	}
-
-	public boolean isOccupiedSignalForced() {
-		long stamp = lock.tryOptimisticRead();
-		boolean v = occupiedSignalForced;
-		if(lock.validate(stamp)) {
-			return v;
-		}
-		try(CloseableScope scope = readScope()) {
-			return occupiedSignalForced;
-		}
-	}
-
-	public double getDiscontinuityDistance() {
-		long stamp = lock.tryOptimisticRead();
-		double v = discontinuityDistance;
-		if(lock.validate(stamp)) {
-			return v;
-		}
-		try(CloseableScope scope = readScope()) {
-			return discontinuityDistance;
+		@Override
+		public Map<String, Object> toPeripheralMap() {
+			Map<String, Object> map = super.toPeripheralMap();
+			map.put("portal", portal);
+			return map;
 		}
 	}
 }

@@ -1,8 +1,8 @@
 package com.crystaelix.simurail.compat.computercraft.peripheral;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 import org.joml.Vector3dc;
 
@@ -306,115 +306,154 @@ public class PhysicsBogeyPeripheral extends SyncedPeripheral<PhysicsBogeyBlockEn
 	}
 
 	@LuaFunction
-	public final double getProbeStationDistance(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.getStationDistance();
+	public final Collection<Map<String, Object>> getProbeData(boolean front) {
+		return blockEntity.getAxle(front).getProbeData().getPoints().
+				stream().
+				map(PhysicsBogeyProbeData.PointData::toPeripheralMap).
+				toList();
+	}
+
+	@LuaFunction
+	public final Double getProbeStationDistance(boolean front) {
+		PhysicsBogeyProbeData.StationData data = blockEntity.getAxle(front).getProbeData().getStationData();
+		return data == null ? null : data.distance;
 	}
 
 	@LuaFunction
 	public final String getProbeStationName(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.getStationName();
+		PhysicsBogeyProbeData.StationData data = blockEntity.getAxle(front).getProbeData().getStationData();
+		return data == null ? null : data.name;
 	}
 
 	@LuaFunction
 	public final String getProbeStationId(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		UUID id = data.getStationId();
-		return id == null ? null : id.toString();
+		PhysicsBogeyProbeData.StationData data = blockEntity.getAxle(front).getProbeData().getStationData();
+		return data == null ? null : data.id.toString();
 	}
 
 	@LuaFunction
 	public final Object[] getProbeStationPos(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		Vec3 pos = data.getStationPos();
+		PhysicsBogeyProbeData.StationData data = blockEntity.getAxle(front).getProbeData().getStationData();
+		Vec3 pos = data == null ? null : data.pos;
 		return pos == null ? null : new Object[] {pos.x, pos.y, pos.z};
 	}
 
 	@LuaFunction
 	public final Object[] getProbeStationBlockPos(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		BlockPos pos = data.getStationBlockPos();
+		PhysicsBogeyProbeData.StationData data = blockEntity.getAxle(front).getProbeData().getStationData();
+		BlockPos pos = data == null ? null : data.blockPos;
 		return pos == null ? null : new Object[] {pos.getX(), pos.getY(), pos.getZ()};
 	}
 
 	@LuaFunction
-	public final boolean getProbeStationPowered(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.isStationPowered();
+	public final Boolean getProbeStationPowered(boolean front) {
+		PhysicsBogeyProbeData.StationData data = blockEntity.getAxle(front).getProbeData().getStationData();
+		return data == null ? null : data.powered;
 	}
 
 	@LuaFunction
-	public final double getProbeSignalDistance(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.getSignalDistance();
+	public final Double getProbeSignalDistance(boolean front) {
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getSignalData();
+		return data == null ? null : data.distance;
 	}
 
 	@LuaFunction
 	public final Collection<String> getProbeSignalNames(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.getSignalNames();
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getSignalData();
+		return data == null ? null : data.names;
 	}
 
 	@LuaFunction
 	public final Object[] getProbeSignalPos(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		Vec3 pos = data.getSignalPos();
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getSignalData();
+		Vec3 pos = data == null ? null : data.pos;
 		return pos == null ? null : new Object[] {pos.x, pos.y, pos.z};
 	}
 
 	@LuaFunction
-	public final boolean getProbeSignalAligned(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.isSignalAligned();
+	public final Boolean getProbeSignalAligned(boolean front) {
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getSignalData();
+		return data == null ? null : data.aligned;
 	}
 
 	@LuaFunction
-	public final boolean getProbeSignalBidirectional(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.isSignalBidirectional();
+	public final Boolean getProbeSignalBidirectional(boolean front) {
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getSignalData();
+		return data == null ? null : data.bidirectional;
 	}
 
 	@LuaFunction
-	public final double getProbeOccupiedSignalDistance(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.getOccupiedSignalDistance();
+	public final Double getProbeOccupiedSignalDistance(boolean front) {
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getOccupiedSignalData();
+		return data == null ? null : data.distance;
 	}
 
 	@LuaFunction
 	public final Collection<String> getProbeOccupiedSignalNames(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.getOccupiedSignalNames();
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getOccupiedSignalData();
+		return data == null ? null : data.names;
 	}
 
 	@LuaFunction
 	public final Object[] getProbeOccupiedSignalPos(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		Vec3 pos = data.getOccupiedSignalPos();
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getOccupiedSignalData();
+		Vec3 pos = data == null ? null : data.pos;
 		return pos == null ? null : new Object[] {pos.x, pos.y, pos.z};
 	}
 
 	@LuaFunction
-	public final boolean getProbeOccupiedSignalAligned(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.isOccupiedSignalAligned();
+	public final Boolean getProbeOccupiedSignalAligned(boolean front) {
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getOccupiedSignalData();
+		return data == null ? null : data.aligned;
 	}
 
 	@LuaFunction
-	public final boolean getProbeOccupiedSignalBidirectional(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.isOccupiedSignalBidirectional();
+	public final Boolean getProbeOccupiedSignalBidirectional(boolean front) {
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getOccupiedSignalData();
+		return data == null ? null : data.bidirectional;
 	}
 
 	@LuaFunction
-	public final boolean getProbeOccupiedSignalForced(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.isOccupiedSignalForced();
+	public final Boolean getProbeOccupiedSignalForced(boolean front) {
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getOccupiedSignalData();
+		return data == null ? null : data.forced;
 	}
 
 	@LuaFunction
-	public final double getProbeDiscontinuityDistance(boolean front) {
-		PhysicsBogeyProbeData data = blockEntity.getAxle(front).getProbeData();
-		return data.getDiscontinuityDistance();
+	public final Double getProbeOppositeSignalDistance(boolean front) {
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getOppositeSignalData();
+		return data == null ? null : data.distance;
+	}
+
+	@LuaFunction
+	public final Collection<String> getProbeOppositeSignalNames(boolean front) {
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getOppositeSignalData();
+		return data == null ? null : data.names;
+	}
+
+	@LuaFunction
+	public final Object[] getProbeOppositeSignalPos(boolean front) {
+		PhysicsBogeyProbeData.SignalData data = blockEntity.getAxle(front).getProbeData().getOppositeSignalData();
+		Vec3 pos = data == null ? null : data.pos;
+		return pos == null ? null : new Object[] {pos.x, pos.y, pos.z};
+	}
+
+	@LuaFunction
+	public final Double getProbeDiscontinuityDistance(boolean front) {
+		PhysicsBogeyProbeData.DiscontinuityData data = blockEntity.getAxle(front).getProbeData().getDiscontinuityData();
+		return data == null ? null : data.distance;
+	}
+
+	@LuaFunction
+	public final Object[] getProbeDiscontinuitySignalPos(boolean front) {
+		PhysicsBogeyProbeData.DiscontinuityData data = blockEntity.getAxle(front).getProbeData().getDiscontinuityData();
+		Vec3 pos = data == null ? null : data.pos;
+		return pos == null ? null : new Object[] {pos.x, pos.y, pos.z};
+	}
+
+	@LuaFunction
+	public final Boolean getProbeDiscontinuityPortal(boolean front) {
+		PhysicsBogeyProbeData.DiscontinuityData data = blockEntity.getAxle(front).getProbeData().getDiscontinuityData();
+		return data == null ? null : data.portal;
 	}
 }

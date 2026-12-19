@@ -124,39 +124,51 @@ public class ProbeReaderBlockEntity extends SmartBlockEntity implements MenuProv
 			PhysicsBogeyProbeData probeData = bogey.getAxle(targetFront).getProbeData();
 			switch(options.mode) {
 			case OCCUPIED_SIGNAL -> {
-				double distance = probeData.getOccupiedSignalDistance();
-				if(distance >= 0) {
-					if(lastFilter.isBlank() || probeData.getOccupiedSignalNames().stream().anyMatch(matcher)) {
-						return distanceToSignal(distance);
-					}
+				PhysicsBogeyProbeData.SignalData data = probeData.getOccupiedSignalData();
+				if(data != null && data.distance >= 0 && (lastFilter.isBlank() || data.names.stream().anyMatch(matcher))) {
+					return distanceToSignal(data.distance);
 				}
 			}
-			case ALIGNED_SIGNAL, OPPOSITE_SIGNAL, SIGNAL -> {
-				double distance = probeData.getSignalDistance();
-				if(distance >= 0) {
-					if(options.mode == ProbeReaderMode.SIGNAL ||
-							options.mode == (probeData.isSignalAligned() ? ProbeReaderMode.ALIGNED_SIGNAL : ProbeReaderMode.OPPOSITE_SIGNAL)) {
-						if(lastFilter.isBlank() || probeData.getSignalNames().stream().anyMatch(matcher)) {
-							return distanceToSignal(distance);
-						}
-					}
+			case ALIGNED_SIGNAL -> {
+				PhysicsBogeyProbeData.SignalData data = probeData.getAlignedSignalData();
+				if(data != null && data.distance >= 0 && (lastFilter.isBlank() || data.names.stream().anyMatch(matcher))) {
+					return distanceToSignal(data.distance);
 				}
 			}
-			case UNPOWERED_STATION, POWERED_STATION, STATION -> {
-				double distance = probeData.getStationDistance();
-				if(distance >= 0) {
-					if(options.mode == ProbeReaderMode.STATION ||
-							options.mode == (probeData.isStationPowered() ? ProbeReaderMode.POWERED_STATION : ProbeReaderMode.UNPOWERED_STATION)) {
-						if(lastFilter.isBlank() || matcher.test(probeData.getStationName())) {
-							return distanceToSignal(distance);
-						}
-					}
+			case OPPOSITE_SIGNAL -> {
+				PhysicsBogeyProbeData.SignalData data = probeData.getOppositeSignalData();
+				if(data != null && data.distance >= 0 && (lastFilter.isBlank() || data.names.stream().anyMatch(matcher))) {
+					return distanceToSignal(data.distance);
+				}
+			}
+			case SIGNAL -> {
+				PhysicsBogeyProbeData.SignalData data = probeData.getSignalData();
+				if(data != null && data.distance >= 0 && (lastFilter.isBlank() || data.names.stream().anyMatch(matcher))) {
+					return distanceToSignal(data.distance);
+				}
+			}
+			case UNPOWERED_STATION -> {
+				PhysicsBogeyProbeData.StationData data = probeData.getUnpoweredStationData();
+				if(data != null && data.distance >= 0 && (lastFilter.isBlank() || matcher.test(data.name))) {
+					return distanceToSignal(data.distance);
+				}
+			}
+			case POWERED_STATION -> {
+				PhysicsBogeyProbeData.StationData data = probeData.getPoweredStationData();
+				if(data != null && data.distance >= 0 && (lastFilter.isBlank() || matcher.test(data.name))) {
+					return distanceToSignal(data.distance);
+				}
+			}
+			case STATION -> {
+				PhysicsBogeyProbeData.StationData data = probeData.getStationData();
+				if(data != null && data.distance >= 0 && (lastFilter.isBlank() || matcher.test(data.name))) {
+					return distanceToSignal(data.distance);
 				}
 			}
 			case DISCONTINUITY -> {
-				double distance = probeData.getDiscontinuityDistance();
-				if(distance >= 0) {
-					return distanceToSignal(distance);
+				PhysicsBogeyProbeData.DiscontinuityData data = probeData.getDiscontinuityData();
+				if(data != null && data.distance >= 0) {
+					return distanceToSignal(data.distance);
 				}
 			}
 			case null, default -> {}

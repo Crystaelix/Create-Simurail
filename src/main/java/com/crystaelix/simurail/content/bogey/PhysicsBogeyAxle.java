@@ -30,7 +30,6 @@ import com.crystaelix.simurail.content.track.CurvedTrackSegment;
 import com.crystaelix.simurail.content.track.TrackSegmentHelper;
 import com.crystaelix.simurail.extension.SignalEdgeGroupExtension;
 import com.crystaelix.simurail.extension.TrackObserverExtension;
-import com.machinezoo.noexception.CloseableScope;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.entity.TravellingPoint;
 import com.simibubi.create.content.trains.entity.TravellingPoint.ITrackSelector;
@@ -136,11 +135,12 @@ public class PhysicsBogeyAxle {
 	protected double kLateral;
 	protected double kVertical;
 
-	protected PhysicsBogeyProbeData probeData = new PhysicsBogeyProbeData();
+	protected final PhysicsBogeyProbeData probeData;
 
 	public PhysicsBogeyAxle(PhysicsBogeyBlockEntity bogey, boolean logicalFront) {
 		this.bogey = bogey;
 		this.logicalFront = logicalFront;
+		probeData = new PhysicsBogeyProbeData(bogey);
 	}
 
 	protected void init(ServerSubLevel subLevel) {
@@ -217,75 +217,54 @@ public class PhysicsBogeyAxle {
 	}
 
 	protected void updateOuterProbe() {
-		try(CloseableScope scope = probeData.writeScope()) {
-			probeData.reset();
-			double travelDist = bogey.options.getProbeDistance();
-			if(travelDist > 0 && trackGraph != null && trackPoint.edge != null) {
-				resetProbe(trackPoint);
-				//double resetDist = bogey.options.type.logicalAxleSpacing() * 0.5 - 0.0625;
-				//if(logicalFront) resetDist *= -1;
-				//probe.travel(trackGraph, resetDist, followOtherOrSteer(probe), probe.ignoreEdgePoints(), probe.ignoreTurns(), $ -> true);
-				if(!logicalFront) travelDist *= -1;
-				double traveled = probe.travel(
-						trackGraph,
-						travelDist,
-						(isCurrentFront() ? control(probe) : steer(probe)),
-						(distance, couple) -> {
-							TrackEdgePoint point = couple.getFirst();
-							Couple<TrackNode> nodes = couple.getSecond();
-							TrackEdge edge = trackGraph.getConnection(nodes);
-							if(edge == null) {
+		double travelDist = bogey.options.getProbeDistance();
+		if(travelDist > 0 && trackGraph != null && trackPoint.edge != null) {
+			resetProbe(trackPoint);
+			//double resetDist = bogey.options.type.logicalAxleSpacing() * 0.5 - 0.0625;
+			//if(logicalFront) resetDist *= -1;
+			//probe.travel(trackGraph, resetDist, followOtherOrSteer(probe), probe.ignoreEdgePoints(), probe.ignoreTurns(), $ -> true);
+			if(!logicalFront) travelDist *= -1;
+			boolean[] flags = {false, false};
+			List<PhysicsBogeyProbeData.PointData<?>> points = new ArrayList<>();
+			double traveled = probe.travel(
+					trackGraph,
+					travelDist,
+					(isCurrentFront() ? control(probe) : steer(probe)),
+					(distance, couple) -> {
+						TrackEdgePoint point = couple.getFirst();
+						Couple<TrackNode> nodes = couple.getSecond();
+						TrackEdge edge = trackGraph.getConnection(nodes);
+						if(edge == null) {
+							return true;
+						}
+						TrackNode side = nodes.getSecond();
+						Vec3 pos = edge.getPosition(trackGraph, point.getLocationOn(edge) / edge.getLength());
+						switch(point) {
+						case GlobalStation station -> points.add(probeData.new StationData(station, side, pos, Math.abs(distance)));
+						case SignalBoundary signal -> points.add(probeData.new SignalData(signal, side, pos, Math.abs(distance)));
+						case null -> {}
+						default -> {
+							switch(point.getType().getId().toString()) {
+							case "railways:buffer" -> {
+								flags[0] = true;
+								points.add(probeData.new DiscontinuityData(point, side, pos, Math.abs(distance), false));
 								return true;
 							}
-							switch(point) {
-							case GlobalStation station -> {
-								if(probeData.stationDistance < 0 && station.isPrimary(nodes.getSecond())) {
-									probeData.stationDistance = Math.abs(distance);
-									probeData.stationName = station.name;
-									probeData.stationId = station.id;
-									probeData.stationPos = edge.getPosition(trackGraph, station.getLocationOn(edge) / edge.getLength());
-									probeData.stationBlockPos = station.blockEntityPos;
-									probeData.stationPowered = bogey.getLevel().hasNeighborSignal(station.blockEntityPos);
-								}
+							default -> points.add(probeData.new PointData<>(point, side, pos, Math.abs(distance)));
 							}
-							case SignalBoundary signal -> {
-								if(probeData.signalDistance < 0) {
-									probeData.signalDistance = Math.abs(distance);
-									probeData.signalNames = getSignalNames(signal, nodes.getSecond());
-									probeData.signalPos = edge.getPosition(trackGraph, signal.getLocationOn(edge) / edge.getLength());
-									probeData.signalAligned = signal.canNavigateVia(nodes.getSecond());
-									probeData.signalBidirectional = signal.blockEntities.both(ps -> !ps.isEmpty());
-								}
-								if(probeData.occupiedSignalDistance < 0) {
-									UUID signalEdgeGroupId = signal.getGroup(nodes.getSecond());
-									SignalEdgeGroup signalEdgeGroup = Create.RAILWAYS.signalEdgeGroups.get(signalEdgeGroupId);
-									SignalEdgeGroupExtension signalEdgeGroupE = (SignalEdgeGroupExtension)signalEdgeGroup;
-									if(signalEdgeGroup != null && (signal.isForcedRed(nodes.getSecond()) || signalEdgeGroupE.simurail$isOccupiedUnless(bogey.group))) {
-										probeData.occupiedSignalDistance = Math.abs(distance);
-										probeData.occupiedSignalNames = getSignalNames(signal, nodes.getSecond());
-										probeData.occupiedSignalPos = edge.getPosition(trackGraph, signal.getLocationOn(edge) / edge.getLength());
-										probeData.occupiedSignalAligned = signal.canNavigateVia(nodes.getSecond());
-										probeData.occupiedSignalBidirectional = signal.blockEntities.both(ps -> !ps.isEmpty());
-										probeData.occupiedSignalForced = signal.isForcedRed(nodes.getSecond());
-									}
-								}
-							}
-							case null -> {}
-							default -> {
-								switch(point.getType().getId().toString()) {
-								case "railways:buffer" -> {
-									return true;
-								}
-								}
-							}
-							}
-							return false;
-						},
-						probe.ignoreTurns(), $ -> true);
-				if(probe.blocked) {
-					probeData.discontinuityDistance = Math.abs(traveled);
-				}
+						}
+						}
+						return false;
+					},
+					probe.ignoreTurns(), $ -> {
+						flags[1] = true;
+						return true;
+					});
+			if(probe.blocked && !flags[0]) {
+				Vec3 pos = probe.getPosition(trackGraph);
+				points.add(probeData.new DiscontinuityData(null, null, pos, Math.abs(traveled), flags[1]));
 			}
+			probeData.setPoints(points);
 		}
 	}
 

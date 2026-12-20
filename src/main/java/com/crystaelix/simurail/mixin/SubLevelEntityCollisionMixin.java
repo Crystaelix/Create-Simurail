@@ -49,7 +49,7 @@ public abstract class SubLevelEntityCollisionMixin {
 	}
 
 	@WrapOperation(method = "collide", at = @At(value = "INVOKE", target = "Ldev/ryanhcode/sable/mixinterface/voxel_shape_iteration/FastVoxelShapeIterable;sable$allBoxes()Ljava/util/Iterator;", ordinal = 0))
-	private static Iterator<BoundingBox3dc> simurail$extendBoxesCollide0(FastVoxelShapeIterable shape, Operation<Iterator<BoundingBox3dc>> original, @Local(name = "subLevel") SubLevel subLevel, @Local(name = "block") BlockPos pos) {
+	private static Iterator<BoundingBox3dc> simurail$extendBoxesCollide(FastVoxelShapeIterable shape, Operation<Iterator<BoundingBox3dc>> original, @Local(name = "subLevel") SubLevel subLevel, @Local(name = "block") BlockPos pos) {
 		if(subLevel.getLevel().getBlockEntity(pos) instanceof GangwayFrame gangway) {
 			return Iterators.concat(original.call(shape), gangway.getGangwayCollisions().iterator());
 		}
@@ -67,14 +67,19 @@ public abstract class SubLevelEntityCollisionMixin {
 	@Unique
 	private static SubLevel currSubLevel;
 
+	@Inject(method = "collide", at = @At(value = "INVOKE", target = "sweep"), require = 0)
+	private static void simurail$storeContextSweep(CallbackInfoReturnable<CollisionInfo> ci, @Local(name = "subLevel") SubLevel subLevel) {
+		currSubLevel = subLevel;
+	}
+
 	@Inject(method = "collide", at = @At(value = "INVOKE", target = "tryStepUp"))
 	private static void simurail$storeContextTryStepUp(CallbackInfoReturnable<CollisionInfo> ci, @Local(name = "subLevel") SubLevel subLevel) {
 		currSubLevel = subLevel;
 	}
 
-	@WrapOperation(method = "hasCollision", at = @At(value = "INVOKE", target = "Ldev/ryanhcode/sable/mixinterface/voxel_shape_iteration/FastVoxelShapeIterable;sable$allBoxes()Ljava/util/Iterator;"))
-	private static Iterator<BoundingBox3dc> simurail$extendBoxesHasCollision(FastVoxelShapeIterable shape, Operation<Iterator<BoundingBox3dc>> original, @Local(name = "block") BlockPos pos) {
-		if(currSubLevel.getLevel().getBlockEntity(pos) instanceof GangwayFrame gangway) {
+	@WrapOperation(method = {"hasCollision", "sweep", "shouldStopStepUp"}, at = @At(value = "INVOKE", target = "Ldev/ryanhcode/sable/mixinterface/voxel_shape_iteration/FastVoxelShapeIterable;sable$allBoxes()Ljava/util/Iterator;"))
+	private static Iterator<BoundingBox3dc> simurail$extendBoxesTryStepUp(FastVoxelShapeIterable shape, Operation<Iterator<BoundingBox3dc>> original, @Local(name = "block") BlockPos pos) {
+		if(currSubLevel != null && currSubLevel.getLevel().getBlockEntity(pos) instanceof GangwayFrame gangway) {
 			return Iterators.concat(original.call(shape), gangway.getGangwayCollisions().iterator());
 		}
 		return original.call(shape);

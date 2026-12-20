@@ -445,7 +445,7 @@ public class PhysicsBogeyPeripheral extends SyncedPeripheral<PhysicsBogeyBlockEn
 	}
 
 	@LuaFunction
-	public final Object[] getProbeDiscontinuitySignalPos(boolean front) {
+	public final Object[] getProbeDiscontinuityPos(boolean front) {
 		PhysicsBogeyProbeData.DiscontinuityData data = blockEntity.getAxle(front).getProbeData().getDiscontinuityData();
 		Vec3 pos = data == null ? null : data.pos;
 		return pos == null ? null : new Object[] {pos.x, pos.y, pos.z};

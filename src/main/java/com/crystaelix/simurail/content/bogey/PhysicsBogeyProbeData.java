@@ -13,6 +13,7 @@ import com.crystaelix.simurail.extension.SignalEdgeGroupExtension;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.graph.TrackNode;
 import com.simibubi.create.content.trains.signal.SignalBoundary;
+import com.simibubi.create.content.trains.signal.SignalEdgeGroup;
 import com.simibubi.create.content.trains.signal.TrackEdgePoint;
 import com.simibubi.create.content.trains.station.GlobalStation;
 
@@ -219,7 +220,8 @@ public class PhysicsBogeyProbeData {
 			names = getSignalNames(edgePoint, side);
 			bidirectional = edgePoint.blockEntities.both(ps -> !ps.isEmpty());
 			forced = edgePoint.isForcedRed(side);
-			occupied = forced || ((SignalEdgeGroupExtension)Create.RAILWAYS.signalEdgeGroups.get(edgePoint.getGroup(side))).simurail$isOccupiedUnless(bogey.group);
+			SignalEdgeGroup edgeGroup = Create.RAILWAYS.signalEdgeGroups.get(edgePoint.getGroup(side));
+			occupied = forced || edgeGroup != null && ((SignalEdgeGroupExtension)edgeGroup).simurail$isOccupiedUnless(bogey.group);
 		}
 
 		@Override

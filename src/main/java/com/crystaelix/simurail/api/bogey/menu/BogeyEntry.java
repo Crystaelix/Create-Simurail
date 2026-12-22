@@ -12,7 +12,7 @@ public non-sealed class BogeyEntry extends BogeyMenuItem {
 
 	private final ResourceLocation id;
 	private final BogeyType type;
-	private final List<BogeyDataOption<?>> options;
+	private List<BogeyDataOption<?>> options;
 
 	public BogeyEntry(ResourceLocation id, Component displayName, BogeyType type, List<BogeyDataOption<?>> options) {
 		super(displayName);

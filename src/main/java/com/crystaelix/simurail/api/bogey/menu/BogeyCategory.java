@@ -6,8 +6,7 @@ import net.minecraft.network.chat.Component;
 
 public abstract sealed class BogeyCategory<T extends BogeyMenuItem> extends BogeyMenuItem permits BogeyParentCategory, BogeyEntryCategory {
 
-	private final List<T> children;
-	private List<T> invertibleChildren;
+	private List<T> children;
 
 	public BogeyCategory(Component displayName, List<T> children) {
 		super(displayName);
@@ -19,10 +18,7 @@ public abstract sealed class BogeyCategory<T extends BogeyMenuItem> extends Boge
 	}
 
 	public List<T> children(boolean inverted) {
-		if(invertibleChildren == null) {
-			invertibleChildren = children().stream().filter(BogeyMenuItem::containsInvertible).toList();
-		}
-		return inverted ? invertibleChildren : children();
+		return inverted ? children().stream().filter(BogeyMenuItem::containsInvertible).toList() : children();
 	}
 
 	public boolean isDynamic() {

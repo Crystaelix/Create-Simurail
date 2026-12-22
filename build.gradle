@@ -163,7 +163,7 @@ def modId = "simurail"
 def specVersion = "0"
 def vendor = "thelm"
 group = "com.crystaelix"
-def baseVersion = "0.1.10"
+def baseVersion = "0.1.11"
 
 version = hasProperty("commitHash") ? "${baseVersion}+mc${mcVersion}+${commitHash}" : "${baseVersion}+mc${mcVersion}"
 

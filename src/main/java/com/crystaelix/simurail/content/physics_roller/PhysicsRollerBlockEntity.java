@@ -186,7 +186,7 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 		if(newFilter.isEmpty()) {
 			return false;
 		}
-		if(newFilter.getItem() instanceof ListFilterItem) {
+		if(newFilter.getItem() instanceof ListFilterItem && !newFilter.get(AllDataComponents.FILTER_ITEMS_BLACKLIST)) {
 			return true;
 		}
 		if(SimurailCompat.RANDOMIZEFILTERS.isLoaded()) {

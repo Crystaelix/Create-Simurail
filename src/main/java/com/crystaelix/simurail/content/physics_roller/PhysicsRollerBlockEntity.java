@@ -4,24 +4,30 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.function.BiConsumer;
 
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
+import com.crystaelix.simurail.api.math.RandomList;
 import com.crystaelix.simurail.api.math.SimurailMath;
+import com.crystaelix.simurail.api.math.UnweightedRandomList;
 import com.crystaelix.simurail.api.physics.HorizontalPointing;
+import com.crystaelix.simurail.compat.SimurailCompat;
+import com.crystaelix.simurail.compat.createrandomizefilters.SimurailRandomizeFiltersCompat;
 import com.crystaelix.simurail.config.SimurailConfig;
 import com.crystaelix.simurail.content.SimurailBlockTags;
 import com.crystaelix.simurail.content.SimurailPackets;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyAxle;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyBlockEntity;
 import com.crystaelix.simurail.content.connector.ConnectorConnectable;
+import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.contraptions.actors.roller.PaveTask;
-import com.simibubi.create.content.contraptions.actors.roller.RollerMovementBehaviour;
 import com.simibubi.create.content.contraptions.actors.roller.TrackPaverV2;
 import com.simibubi.create.content.kinetics.base.BlockBreakingKineticBlockEntity;
+import com.simibubi.create.content.logistics.filter.ListFilterItem;
 import com.simibubi.create.content.trains.entity.TravellingPoint;
 import com.simibubi.create.content.trains.entity.TravellingPoint.ITrackSelector;
 import com.simibubi.create.content.trains.graph.TrackEdge;
@@ -55,7 +61,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
@@ -177,15 +186,26 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 		if(newFilter.isEmpty()) {
 			return false;
 		}
-		BlockState appliedState = RollerMovementBehaviour.getStateToPaveWith(newFilter);
-		if(appliedState.isAir() || appliedState.getBlock() instanceof EntityBlock || appliedState.getBlock() instanceof StairBlock) {
+		if(newFilter.getItem() instanceof ListFilterItem) {
+			return true;
+		}
+		if(SimurailCompat.RANDOMIZEFILTERS.isLoaded()) {
+			if(SimurailRandomizeFiltersCompat.isRandomFilter(newFilter)) {
+				return true;
+			}
+		}
+		return isValidMaterial(getStateToPaveWith(newFilter), level, worldPosition);
+	}
+
+	public static boolean isValidMaterial(BlockState state, Level level, BlockPos pos) {
+		if(state.isAir() || state.getBlock() instanceof EntityBlock || state.getBlock() instanceof StairBlock) {
 			return false;
 		}
-		VoxelShape shape = appliedState.getShape(level, worldPosition);
+		VoxelShape shape = state.getShape(level, pos);
 		if(shape.isEmpty() || !shape.bounds().equals(Shapes.block().bounds())) {
 			return false;
 		}
-		return !appliedState.getCollisionShape(level, worldPosition).isEmpty();
+		return !state.getCollisionShape(level, pos).isEmpty();
 	}
 
 	public void searchForSharedValues() {
@@ -334,11 +354,10 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 			damageEntities(subLevel, visitedPos, localMotion);
 		}
 		List<IItemHandler> materials = getMaterialSources();
-		BlockState stateToPaveWith = getStateToPaveWith(materials);
-		for(BlockPos toBreak : getPositionsToBreak(visitedPos, stateToPaveWith, bogey)) {
+		for(BlockPos toBreak : getPositionsToBreak(visitedPos, bogey)) {
 			destroyBlock(toBreak, materials);
 		}
-		triggerPaver(trackSubLevel, visitedPos, bogey, materials, stateToPaveWith);
+		triggerPaver(trackSubLevel, visitedPos, bogey, materials);
 	}
 
 	protected void damageEntities(SubLevel subLevel, BlockPos visitedPos, Vector3dc localMotion) {
@@ -362,12 +381,13 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 		}
 	}
 
-	protected List<BlockPos> getPositionsToBreak(BlockPos visitedPos, BlockState stateToPaveWith, PhysicsBogeyBlockEntity bogey) {
+	protected List<BlockPos> getPositionsToBreak(BlockPos visitedPos, PhysicsBogeyBlockEntity bogey) {
 		List<BlockPos> positions = new ArrayList<>();
 		if(mode.get() != PhysicsRollerMode.TUNNEL_PAVE) {
 			return positions;
 		}
-		int startingY = stateToPaveWith.isAir() || !hasMaterial(getMaterialSources(), stateToPaveWith) ? 1 : 0;
+		RandomList<BlockState> statesToPaveWith = getStatesToPaveWith(filtering.getFilter());
+		int startingY = statesToPaveWith.isEmpty() || statesToPaveWith.getItems().stream().noneMatch(state -> hasMaterial(getMaterialSources(), state)) ? 1 : 0;
 		// Bogey
 		PaveTask profileForTracks = createHeightProfileForTracks(bogey);
 		if(profileForTracks != null) {
@@ -381,8 +401,10 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 					startingY = 2;
 				}
 				for(int i = startingY; i <= (shouldPlaceSlab ? 3 : 2); i++) {
-					if(testBreakerTarget(targetPosition.above(i), i, stateToPaveWith)) {
-						positions.add(targetPosition.above(i));
+					BlockPos target = targetPosition.above(i);
+					BlockState stateToPaveWith = selectStateToPaveWith(statesToPaveWith, target);
+					if(testBreakerTarget(target, i, stateToPaveWith)) {
+						positions.add(target);
 					}
 				}
 			}
@@ -395,6 +417,7 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 		// Otherwise
 		for(int i = startingY; i <= 2; ++i) {
 			BlockPos target = visitedPos.above(i);
+			BlockState stateToPaveWith = selectStateToPaveWith(statesToPaveWith, target);
 			if(testBreakerTarget(target, i, stateToPaveWith)) {
 				positions.add(target);
 			}
@@ -428,8 +451,7 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 
 	protected void destroyBlock(BlockPos pos, List<IItemHandler> materials) {
 		BlockState state = level.getBlockState(pos);
-		boolean noHarvest = state.is(BlockTags.NEEDS_IRON_TOOL) || state.is(BlockTags.NEEDS_STONE_TOOL) ||
-				state.is(BlockTags.NEEDS_DIAMOND_TOOL);
+		boolean noHarvest = state.is(BlockTags.NEEDS_IRON_TOOL) || state.is(BlockTags.NEEDS_STONE_TOOL) || state.is(BlockTags.NEEDS_DIAMOND_TOOL);
 		// only while filtered, preventing unfiltered roller paving with dropped blocks
 		boolean collect = !filtering.getFilter().isEmpty();
 		BlockHelper.destroyBlock(level, pos, 1, stack -> {
@@ -443,13 +465,14 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 		});
 	}
 
-	protected void triggerPaver(SubLevel trackSubLevel, BlockPos visitedPos, PhysicsBogeyBlockEntity bogey, List<IItemHandler> materials, BlockState stateToPaveWith) {
-		if(stateToPaveWith.isAir()) {
+	protected void triggerPaver(SubLevel trackSubLevel, BlockPos visitedPos, PhysicsBogeyBlockEntity bogey, List<IItemHandler> materials) {
+		RandomList<BlockState> statesToPaveWith = getStatesToPaveWith(filtering.getFilter());
+		if(statesToPaveWith.isEmpty()) {
 			return;
 		}
 		PhysicsRollerMode rollingMode = mode.get();
 		int maxDepth = rollingMode == PhysicsRollerMode.TUNNEL_PAVE ? 0 : AllConfigs.server().kinetics.rollerFillDepth.get();
-		if(rollingMode != PhysicsRollerMode.TUNNEL_PAVE && !isFillGrounded(visitedPos, maxDepth, stateToPaveWith)) {
+		if(rollingMode != PhysicsRollerMode.TUNNEL_PAVE && !isFillGrounded(visitedPos, maxDepth, statesToPaveWith)) {
 			return;
 		}
 		List<Pair<BlockPos, Boolean>> paveSet = new ArrayList<>();
@@ -488,26 +511,31 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 			boolean completelyBlocked = true;
 			for(Pair<BlockPos, Boolean> currentPos : currentLayer) {
 				if(yOffset == 0 && currentPos.getSecond()) {
-					tryFill(currentPos.getFirst().above(), materials, stateToPaveWith, true);
+					BlockPos target = currentPos.getFirst().above();
+					BlockState stateToPaveWith = selectStateToPaveWith(statesToPaveWith, target);
+					tryFill(target, materials, stateToPaveWith, true);
 				}
-				if(tryFill(currentPos.getFirst(), materials, stateToPaveWith, false) != PaveResult.FAIL) {
+				BlockPos target = currentPos.getFirst();
+				BlockState stateToPaveWith = selectStateToPaveWith(statesToPaveWith, target);
+				if(tryFill(target, materials, stateToPaveWith, false) != PaveResult.FAIL) {
 					completelyBlocked = false;
 				}
 			}
 			// everything filled at once or nothing (create's roller stalls the contraption)
-			if(!hasMaterial(materials, stateToPaveWith) || completelyBlocked && yOffset > 0) {
+			if(completelyBlocked && yOffset > 0) {
 				return;
 			}
 		}
 	}
 
-	protected boolean isFillGrounded(BlockPos visitedPos, int maxDepth, BlockState stateToPaveWith) {
+	protected boolean isFillGrounded(BlockPos visitedPos, int maxDepth, RandomList<BlockState> statesToPaveWith) {
 		for(int yOffset = 1; yOffset <= maxDepth + 1; ++yOffset) {
 			BlockPos supportPos = visitedPos.below(yOffset);
 			if(!level.isLoaded(supportPos)) {
 				return false;
 			}
 			BlockState support = level.getBlockState(supportPos);
+			BlockState stateToPaveWith = selectStateToPaveWith(statesToPaveWith, supportPos);
 			if(support.is(stateToPaveWith.getBlock()) || !isReplaceableByPaving(supportPos, support)) {
 				return true;
 			}
@@ -600,14 +628,34 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 		return heightProfile;
 	}
 
-	public BlockState getStateToPaveWith(List<IItemHandler> materials) {
-		for(IItemHandler source : materials) {
-			for(int slot = 0; slot < source.getSlots(); ++slot) {
-				ItemStack stack = source.getStackInSlot(slot);
-				if(filtering.test(stack) && isValidMaterial(stack)) {
-					return RollerMovementBehaviour.getStateToPaveWith(stack);
+	public RandomList<BlockState> getStatesToPaveWith(ItemStack stack) {
+		if(stack.getItem() instanceof ListFilterItem && !stack.get(AllDataComponents.FILTER_ITEMS_BLACKLIST)) {
+			List<BlockState> states = new ArrayList<>();
+			ItemContainerContents list = stack.getOrDefault(AllDataComponents.FILTER_ITEMS, ItemContainerContents.EMPTY);
+			for(ItemStack s : list.nonEmptyItems()) {
+				BlockState state = getStateToPaveWith(s);
+				if(isValidMaterial(state, level, worldPosition)) {
+					states.add(state);
 				}
 			}
+			return UnweightedRandomList.of(states);
+		}
+		if(SimurailCompat.RANDOMIZEFILTERS.isLoaded()) {
+			if(SimurailRandomizeFiltersCompat.isRandomFilter(stack)) {
+				return SimurailRandomizeFiltersCompat.getStatesToPaveWith(stack, level, worldPosition);
+			}
+		}
+		BlockState state = getStateToPaveWith(stack);
+		return state.isAir() ? UnweightedRandomList.of() : UnweightedRandomList.of(state);
+	}
+
+	public static BlockState getStateToPaveWith(ItemStack stack) {
+		if(stack.getItem() instanceof BlockItem blockItem) {
+			BlockState state = blockItem.getBlock().defaultBlockState();
+			if(state.hasProperty(BlockStateProperties.SLAB_TYPE)) {
+				state = state.setValue(BlockStateProperties.SLAB_TYPE, SlabType.DOUBLE);
+			}
+			return state;
 		}
 		return Blocks.AIR.defaultBlockState();
 	}
@@ -639,6 +687,17 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 			}
 		}
 		return null;
+	}
+
+	public static BlockState selectStateToPaveWith(RandomList<BlockState> statesToPaveWith, BlockPos pos) {
+		if(statesToPaveWith.isEmpty()) {
+			return Blocks.AIR.defaultBlockState();
+		}
+		if(statesToPaveWith.getItems().size() == 1) {
+			return statesToPaveWith.getItems().get(0);
+		}
+		Random random = new Random(pos.getX() * 73856093L ^ pos.getY() * 19349663L ^ pos.getZ() * 83492791L);
+		return statesToPaveWith.getRandom(random).orElse(Blocks.AIR.defaultBlockState());
 	}
 
 	public List<IItemHandler> getMaterialSources() {
@@ -713,7 +772,7 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 		}
 		for(int slot = 0; slot < materials.getSlots(); ++slot) {
 			ItemStack stack = materials.getStackInSlot(slot);
-			if(!stack.isEmpty() && RollerMovementBehaviour.getStateToPaveWith(stack).is(toPlace.getBlock())) {
+			if(!stack.isEmpty() && getStateToPaveWith(stack).is(toPlace.getBlock())) {
 				return slot;
 			}
 		}

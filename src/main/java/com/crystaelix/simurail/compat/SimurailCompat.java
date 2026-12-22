@@ -19,6 +19,7 @@ public enum SimurailCompat {
 	RAILWAYS(() -> isClassLoaded("com.railwayteam.railways.Railways")),
 	POCKET(() -> isClassLoaded("com.misterblusky9.pocket.PocketSized")),
 	PYM("pym"),
+	RANDOMIZEFILTERS("createrandomizefilters"),
 	;
 
 	public final BooleanSupplier isLoaded;

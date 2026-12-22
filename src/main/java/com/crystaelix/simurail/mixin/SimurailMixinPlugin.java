@@ -24,6 +24,9 @@ public class SimurailMixinPlugin implements IMixinConfigPlugin {
 		if(mixinClassName.contains("compat.copycats.")) {
 			return isLoaded("copycats");
 		}
+		if(mixinClassName.contains("compat.createrandomizefilters.")) {
+			return isLoaded("createrandomizefilters");
+		}
 		if(mixinClassName.contains("compat.electroenergetics.")) {
 			return isLoaded("electroenergetics");
 		}

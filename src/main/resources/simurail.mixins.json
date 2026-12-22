@@ -27,6 +27,7 @@
 		"TravellingPointMixin",
 
 		"compat.copycats.SimurailCopycatBlockMixin",
+		"compat.createrandomizefilters.FilteringBehaviourMixin",
 		"compat.electroenergetics.AutomaticCouplerBlockMixin",
 		"compat.electroenergetics.PhysicsBogeyBlockMixin",
 		"compat.ip_aeronautics.IPStraddleSessionAccessor",

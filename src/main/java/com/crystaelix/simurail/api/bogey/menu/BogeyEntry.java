@@ -49,6 +49,11 @@ public non-sealed class BogeyEntry extends BogeyMenuItem {
 		return type;
 	}
 
+	public BogeyEntry options(List<BogeyDataOption<?>> options) {
+		this.options = options;
+		return this;
+	}
+
 	public List<BogeyDataOption<?>> options() {
 		return options;
 	}

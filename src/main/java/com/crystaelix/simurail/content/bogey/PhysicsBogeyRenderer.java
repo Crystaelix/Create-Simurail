@@ -34,6 +34,11 @@ public class PhysicsBogeyRenderer extends KineticBlockEntityRenderer<PhysicsBoge
 	}
 
 	@Override
+	public int getViewDistance() {
+		return 256;
+	}
+
+	@Override
 	protected void renderSafe(PhysicsBogeyBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int light, int overlay) {
 		if(!be.isUnpowered()) {
 			super.renderSafe(be, partialTick, poseStack, bufferSource, light, overlay);

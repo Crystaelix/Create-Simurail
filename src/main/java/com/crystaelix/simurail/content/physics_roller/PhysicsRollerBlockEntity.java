@@ -186,7 +186,7 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 		if(newFilter.isEmpty()) {
 			return false;
 		}
-		if(newFilter.getItem() instanceof ListFilterItem && !newFilter.get(AllDataComponents.FILTER_ITEMS_BLACKLIST)) {
+		if(newFilter.getItem() instanceof ListFilterItem && !newFilter.getOrDefault(AllDataComponents.FILTER_ITEMS_BLACKLIST, false)) {
 			return true;
 		}
 		if(SimurailCompat.RANDOMIZEFILTERS.isLoaded()) {
@@ -629,7 +629,7 @@ public class PhysicsRollerBlockEntity extends SmartBlockEntity implements Horizo
 	}
 
 	public RandomList<BlockState> getStatesToPaveWith(ItemStack stack) {
-		if(stack.getItem() instanceof ListFilterItem && !stack.get(AllDataComponents.FILTER_ITEMS_BLACKLIST)) {
+		if(stack.getItem() instanceof ListFilterItem && !stack.getOrDefault(AllDataComponents.FILTER_ITEMS_BLACKLIST, false)) {
 			List<BlockState> states = new ArrayList<>();
 			ItemContainerContents list = stack.getOrDefault(AllDataComponents.FILTER_ITEMS, ItemContainerContents.EMPTY);
 			for(ItemStack s : list.nonEmptyItems()) {

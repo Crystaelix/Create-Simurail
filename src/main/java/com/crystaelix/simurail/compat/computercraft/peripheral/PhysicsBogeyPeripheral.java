@@ -9,11 +9,18 @@ import org.joml.Vector3dc;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyBlockEntity;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyControlMode;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyProbeData;
+import com.crystaelix.simurail.api.bogey.BogeySubtype;
+import com.crystaelix.simurail.api.bogey.menu.BogeyDataOption;
+import com.crystaelix.simurail.api.bogey.menu.BogeyDataOptionValue;
+import com.crystaelix.simurail.api.bogey.menu.BogeyEntry;
+import com.crystaelix.simurail.api.bogey.menu.BogeyMenuManager;
 import com.simibubi.create.compat.computercraft.implementation.peripherals.SyncedPeripheral;
 
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 
 public class PhysicsBogeyPeripheral extends SyncedPeripheral<PhysicsBogeyBlockEntity> {
 
@@ -455,5 +462,23 @@ public class PhysicsBogeyPeripheral extends SyncedPeripheral<PhysicsBogeyBlockEn
 	public final Boolean getProbeDiscontinuityPortal(boolean front) {
 		PhysicsBogeyProbeData.DiscontinuityData data = blockEntity.getAxle(front).getProbeData().getDiscontinuityData();
 		return data == null ? null : data.portal;
+	}
+
+	@LuaFunction
+	public final String getBogeyStyle() {
+		BogeyEntry entry = BogeyMenuManager.findEntry(blockEntity.getOptions().type, blockEntity.isInverted()).entry().orElse(null);
+		return entry == null ? null : entry.id().toString();
+	}
+
+	@LuaFunction(mainThread = true)
+	public final void setBogeyStyle(String id) {
+		BogeyEntry entry = BogeyMenuManager.getEntry(ResourceLocation.tryParse(id));
+		if(entry != null && (!blockEntity.isInverted() || entry.type().invertible())) {
+			CompoundTag extra = new CompoundTag();
+			for(BogeyDataOption<?> option : entry.options()) {
+				new BogeyDataOptionValue<>(option).write(extra);
+			}
+			blockEntity.setBogeyType(new BogeySubtype(entry.type(), extra));
+		}
 	}
 }

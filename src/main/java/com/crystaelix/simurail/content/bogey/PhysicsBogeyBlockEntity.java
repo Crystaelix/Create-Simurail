@@ -19,6 +19,7 @@ import org.joml.Vector3f;
 
 import com.crystaelix.simurail.Simurail;
 import com.crystaelix.simurail.api.bogey.BogeyLinkable;
+import com.crystaelix.simurail.api.bogey.BogeySubtype;
 import com.crystaelix.simurail.api.math.Basis3d;
 import com.crystaelix.simurail.api.math.Basis3dc;
 import com.crystaelix.simurail.api.math.MovingQuaternionfLerp;
@@ -231,6 +232,17 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 		else {
 			this.options.set(options);
 		}
+		axleFront.resetOffset();
+		axleBack.resetOffset();
+		bogeyData = null;
+		if(!level.isClientSide()) {
+			setChanged();
+			sendData();
+		}
+	}
+
+	public void setBogeyType(BogeySubtype type) {
+		options.type = type;
 		axleFront.resetOffset();
 		axleBack.resetOffset();
 		bogeyData = null;

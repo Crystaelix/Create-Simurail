@@ -63,6 +63,10 @@ public class BogeyMenuManager {
 		return ENTRIES.get(id);
 	}
 
+	public static List<String> getEntryIds() {
+		return ENTRIES.keySet().stream().map(ResourceLocation::toString).sorted().toList();
+	}
+
 	public static BogeyMenuSelection defaultEntry(boolean inverted) {
 		return findEntry(BogeySubtype.getFallback(inverted), inverted);
 	}

@@ -336,5 +336,11 @@ public class GangwayFrameBlockEntity extends SmartBlockEntity implements MenuPro
 		gangwayPartnerSubLevelID = gangwayPartner.getSecond();
 	}
 
+	@Override
+	public void removeComponentsFromTag(CompoundTag tag) {
+		tag.remove("gangway_partner");
+		tag.remove("gangway_partner_id");
+	}
+
 	protected final Vector3d centerOffset = new Vector3d();
 }

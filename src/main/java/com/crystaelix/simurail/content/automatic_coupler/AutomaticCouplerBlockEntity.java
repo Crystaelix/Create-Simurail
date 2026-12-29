@@ -867,6 +867,17 @@ public class AutomaticCouplerBlockEntity extends SmartBlockEntity implements Men
 		gangwayPartnerSubLevelID = gangwayPartner.getSecond();
 	}
 
+	@Override
+	public void removeComponentsFromTag(CompoundTag tag) {
+		tag.remove("connected_offset");
+		tag.remove("connected_front");
+		tag.remove("partner");
+		tag.remove("partner_id");
+		tag.remove("disconnect_hold");
+		tag.remove("gangway_partner");
+		tag.remove("gangway_partner_id");
+	}
+
 	// Mutable physics fields
 	protected final Vector3d endPos = new Vector3d();
 	protected final Vector3d globalEndPos = new Vector3d();

@@ -112,6 +112,7 @@ public class PhysicsBogeyPeripheral extends SyncedPeripheral<PhysicsBogeyBlockEn
 	@LuaFunction(mainThread = true)
 	public final void setAxleOffset(double axleOffset) {
 		blockEntity.getOptions().setAxleOffset((float)axleOffset);
+		blockEntity.resetOffset();
 		blockEntity.setChanged();
 		blockEntity.sendData();
 	}
@@ -208,6 +209,7 @@ public class PhysicsBogeyPeripheral extends SyncedPeripheral<PhysicsBogeyBlockEn
 		}
 		else bExtra = new CompoundTag();
 		blockEntity.getOptions().type = new BogeySubtype(new BogeyType(bStyle, bSize), bExtra);
+		blockEntity.resetOffset();
 		blockEntity.setChanged();
 		blockEntity.sendData();
 	}

@@ -231,13 +231,17 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 		else {
 			this.options.set(options);
 		}
-		axleFront.resetOffset();
-		axleBack.resetOffset();
-		bogeyData = null;
+		resetOffset();
 		if(!level.isClientSide()) {
 			setChanged();
 			sendData();
 		}
+	}
+	
+	public void resetOffset() {
+		axleFront.resetOffset();
+		axleBack.resetOffset();
+		bogeyData = null;
 	}
 
 	public PhysicsBogeyControlOverrides getComputerOverrides() {

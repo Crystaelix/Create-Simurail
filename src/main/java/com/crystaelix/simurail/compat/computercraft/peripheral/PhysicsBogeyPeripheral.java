@@ -1,6 +1,7 @@
 package com.crystaelix.simurail.compat.computercraft.peripheral;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
 
@@ -194,7 +195,8 @@ public class PhysicsBogeyPeripheral extends SyncedPeripheral<PhysicsBogeyBlockEn
 				throw new LuaException("unknown bogey size " + size.get());
 			}
 		}
-		else bSize = BogeySizes.SMALL;
+		else bSize = bStyle.validSizes().contains(BogeySizes.SMALL) ? BogeySizes.SMALL :
+			bStyle.validSizes().stream().sorted(Comparator.comparing(BogeySize::wheelRadius)).findFirst().get();
 		CompoundTag bExtra;
 		if(extra.isPresent()) {
 			try {

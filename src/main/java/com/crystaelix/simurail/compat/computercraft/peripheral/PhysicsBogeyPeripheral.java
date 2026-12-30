@@ -191,7 +191,7 @@ public class PhysicsBogeyPeripheral extends SyncedPeripheral<PhysicsBogeyBlockEn
 		BogeySize bSize;
 		if(size.isPresent()) {
 			bSize = BogeySizes.all().get(ResourceLocation.parse(size.get()));
-			if(bSize == null) {
+			if(bSize == null || !bStyle.validSizes().contains(bSize)) {
 				throw new LuaException("unknown bogey size " + size.get());
 			}
 		}

@@ -1,18 +1,30 @@
 package com.crystaelix.simurail.compat.computercraft.peripheral;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
 
 import org.joml.Vector3dc;
 
+import com.crystaelix.simurail.api.bogey.BogeySubtype;
+import com.crystaelix.simurail.api.bogey.BogeyType;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyBlockEntity;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyControlMode;
 import com.crystaelix.simurail.content.bogey.PhysicsBogeyProbeData;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.simibubi.create.AllBogeyStyles;
 import com.simibubi.create.compat.computercraft.implementation.peripherals.SyncedPeripheral;
+import com.simibubi.create.content.trains.bogey.BogeySizes;
+import com.simibubi.create.content.trains.bogey.BogeySizes.BogeySize;
+import com.simibubi.create.content.trains.bogey.BogeyStyle;
 
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 public class PhysicsBogeyPeripheral extends SyncedPeripheral<PhysicsBogeyBlockEntity> {
@@ -100,6 +112,7 @@ public class PhysicsBogeyPeripheral extends SyncedPeripheral<PhysicsBogeyBlockEn
 	@LuaFunction(mainThread = true)
 	public final void setAxleOffset(double axleOffset) {
 		blockEntity.getOptions().setAxleOffset((float)axleOffset);
+		blockEntity.resetOffset();
 		blockEntity.setChanged();
 		blockEntity.sendData();
 	}
@@ -158,6 +171,47 @@ public class PhysicsBogeyPeripheral extends SyncedPeripheral<PhysicsBogeyBlockEn
 			blockEntity.getOptions().controlMode = PhysicsBogeyControlMode.BY_ID.apply(mode);
 		}
 		blockEntity.setChanged();
+	}
+
+	@LuaFunction
+	public final String[] getBogeyType() {
+		BogeySubtype type = blockEntity.getOptions().type;
+		return new String[] {
+				type.style().id.toString(),
+				type.size().id().toString(),
+				type.extra().toString(),
+		};
+	}
+
+	@LuaFunction(mainThread = true)
+	public final void setBogeyType(String style, Optional<String> size, Optional<String> extra) throws LuaException {
+		BogeyStyle bStyle = AllBogeyStyles.BOGEY_STYLES.get(ResourceLocation.parse(style));
+		if(bStyle == null) {
+			throw new LuaException("unknown bogey style " + style);
+		}
+		BogeySize bSize;
+		if(size.isPresent()) {
+			bSize = BogeySizes.all().get(ResourceLocation.parse(size.get()));
+			if(bSize == null || !bStyle.validSizes().contains(bSize)) {
+				throw new LuaException("unknown bogey size " + size.get());
+			}
+		}
+		else bSize = bStyle.validSizes().contains(BogeySizes.SMALL) ? BogeySizes.SMALL :
+			bStyle.validSizes().stream().sorted(Comparator.comparing(BogeySize::wheelRadius)).findFirst().get();
+		CompoundTag bExtra;
+		if(extra.isPresent()) {
+			try {
+				bExtra = TagParser.parseTag(extra.get());
+			}
+			catch(CommandSyntaxException e) {
+				throw new LuaException(e.getMessage());
+			}
+		}
+		else bExtra = new CompoundTag();
+		blockEntity.getOptions().type = new BogeySubtype(new BogeyType(bStyle, bSize), bExtra);
+		blockEntity.resetOffset();
+		blockEntity.setChanged();
+		blockEntity.sendData();
 	}
 
 	@LuaFunction

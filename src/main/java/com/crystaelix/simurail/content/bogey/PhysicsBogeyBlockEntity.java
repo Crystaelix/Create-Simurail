@@ -231,13 +231,17 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 		else {
 			this.options.set(options);
 		}
-		axleFront.resetOffset();
-		axleBack.resetOffset();
-		bogeyData = null;
+		resetOffset();
 		if(!level.isClientSide()) {
 			setChanged();
 			sendData();
 		}
+	}
+	
+	public void resetOffset() {
+		axleFront.resetOffset();
+		axleBack.resetOffset();
+		bogeyData = null;
 	}
 
 	public PhysicsBogeyControlOverrides getComputerOverrides() {
@@ -1488,11 +1492,18 @@ public class PhysicsBogeyBlockEntity extends KineticBlockEntity implements Namea
 
 	@Override
 	public void removeComponentsFromTag(CompoundTag tag) {
-		tag.remove("custom_name");
 		tag.remove("axle_front");
 		tag.remove("axle_back");
+		tag.remove("pivot");
 		tag.remove("pivot_offset");
 		tag.remove("pivot_rot");
+		tag.remove("visual_speed");
+		tag.remove("connection_front");
+		tag.remove("connection_front_id");
+		tag.remove("connection_front_front");
+		tag.remove("connection_back");
+		tag.remove("connection_back_id");
+		tag.remove("connection_back_front");
 	}
 
 	// Mutable physics fields

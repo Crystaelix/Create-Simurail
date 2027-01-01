@@ -1,4 +1,5 @@
 # Changelog
-- `9f829d7` Allow modifying options of bogie entries *(TheLMiffy1111)*
-- `b0da32e` Increase the view distance of bogies to 256 *(TheLMiffy1111)*
-- `bdcd5ff` Add Create: Randomize Filters support to physics rollers with additional support for randomizing on normal list filters *(TheLMiffy1111)*
+- `724ea16` German Translation (#143) *(Poisiniously)*
+- `c621cc6` Add a method to reset the axle offset when changing axle offset/bogie type via computer *(TheLMiffy1111)*
+- `50ec09a` Add peripheral method to get/set bogie type *(TheLMiffy1111)*
+- `b8b83e9` Remove coupler/gangway partner information from ctrl pick block *(TheLMiffy1111)*
